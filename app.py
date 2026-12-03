@@ -19,6 +19,14 @@ DEFAULT_REDIRECT_URL = os.environ.get(
 ).strip()
 
 
+def is_valid_url(url: str) -> bool:
+    try:
+        parsed = urlparse((url or "").strip())
+        return parsed.scheme in ("http", "https") and bool(parsed.netloc)
+    except Exception:
+        return False
+
+
 def mask_phone_number(phone: str) -> str:
     digits = "".join(ch for ch in (phone or "") if ch.isdigit())
     if not digits:
@@ -106,14 +114,6 @@ def get_pending_action(chat_id: str) -> str | None:
     with STATE_LOCK:
         pending = CONFIG.setdefault("pending_actions", {})
         return pending.get(str(chat_id))
-
-
-def is_valid_url(url: str) -> bool:
-    try:
-        parsed = urlparse((url or "").strip())
-        return parsed.scheme in ("http", "https") and bool(parsed.netloc)
-    except Exception:
-        return False
 
 
 def normalize_phone(raw_phone: str) -> str | None:
