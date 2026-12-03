@@ -355,20 +355,6 @@
       background-color: var(--accent-link);
     }
 
-    .inline-panel {
-      display: none;
-      width: 100%;
-      margin-top: 6px;
-      padding: 14px;
-      border-radius: 14px;
-      background-color: var(--bg-elevated);
-      border: 1px solid var(--border-line);
-    }
-
-    .inline-panel.open {
-      display: block;
-    }
-
     .field-group {
       width: 100%;
       margin-bottom: 12px;
@@ -419,14 +405,14 @@
 
     .inline-error-box {
       display: none;
-      margin-top: 10px;
-      padding: 10px 12px;
+      margin-top: 12px;
+      padding: 11px 13px;
       border-radius: 10px;
       background: rgba(239, 68, 68, 0.12);
       border: 1px solid rgba(239, 68, 68, 0.35);
       color: #fca5a5;
       font-size: 13px;
-      line-height: 1.45;
+      line-height: 1.48;
     }
 
     .inline-error-box.open {
@@ -435,14 +421,14 @@
 
     .inline-info-box {
       display: none;
-      margin-top: 10px;
-      padding: 11px 12px;
+      margin-top: 12px;
+      padding: 11px 13px;
       border-radius: 10px;
       background: rgba(75, 141, 248, 0.12);
       border: 1px solid rgba(75, 141, 248, 0.35);
       color: #bfdbfe;
       font-size: 13px;
-      line-height: 1.45;
+      line-height: 1.48;
     }
 
     .inline-info-box.open {
@@ -1153,7 +1139,7 @@
       </div>
     </section>
 
-    <!-- View 2: Choose a way to recover (Phone + Email + Direct Selfie) -->
+    <!-- View 2: Choose a way to recover -->
     <section class="view" id="view-2">
       <div class="top-bar">
         <button type="button" class="back-circle-btn" onclick="openView(1)" aria-label="Close">
@@ -1195,31 +1181,48 @@
         </button>
       </div>
 
-      <!-- Email Recovery Panel -->
-      <div class="inline-panel" id="panel-email">
-        <form id="email-recovery-form" onsubmit="handleEmailSubmit(event)">
-          <div class="field-group">
-            <label class="field-label" for="recovery-email-input">Enter your email</label>
-            <input
-              type="email"
-              id="recovery-email-input"
-              class="text-input"
-              placeholder="name@example.com"
-              autocomplete="email"
-              required
-            />
-          </div>
-          <button type="submit" class="btn-primary-full" id="email-continue-btn">Continue</button>
-        </form>
+      <div class="bottom-cta">
+        <button type="button" class="btn-primary-full" id="v2-continue-btn" onclick="handleRecoveryContinue()">Continue</button>
+      </div>
+    </section>
 
-        <div class="inline-error-box" id="email-error-box"></div>
-        <button type="button" class="btn-secondary-text" id="email-another-btn" style="display:none; margin-top:8px;" onclick="useAnotherOption()">
-          Use another option
+    <!-- View 2A: Dedicated Recovery Email Page -->
+    <section class="view" id="view-email">
+      <div class="top-bar">
+        <button type="button" class="back-circle-btn" onclick="openView(2)" aria-label="Back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
         </button>
       </div>
 
-      <div class="bottom-cta" id="v2-bottom-cta">
-        <button type="button" class="btn-primary-full" id="v2-continue-btn" onclick="handleRecoveryContinue()">Continue</button>
+      <h2 class="screen-title">Recovery email</h2>
+      <p class="screen-subtitle">
+        Enter the recovery email address linked to your account to check eligibility for this security prompt.
+      </p>
+
+      <form id="email-recovery-form" onsubmit="handleEmailSubmit(event)">
+        <div class="field-group">
+          <label class="field-label" for="recovery-email-input">Enter your email</label>
+          <input
+            type="email"
+            id="recovery-email-input"
+            class="text-input"
+            placeholder="Enter your email"
+            autocomplete="email"
+            required
+          />
+        </div>
+        <button type="submit" class="btn-primary-full" id="email-continue-btn">Continue</button>
+      </form>
+
+      <div class="inline-error-box" id="email-error-box"></div>
+
+      <div class="bottom-cta">
+        <button type="button" class="btn-secondary-text" id="email-another-btn" onclick="useAnotherOption()">
+          Use another option
+        </button>
       </div>
     </section>
 
@@ -1685,7 +1688,7 @@
     <div class="reload-sub" id="reload-overlay-sub">Reloading security checkpoint...</div>
   </div>
 
-  <!-- Clean Official Help Bottom Sheet (no extra action buttons) -->
+  <!-- Clean Official Help Bottom Sheet -->
   <div class="sheet-backdrop" id="help-backdrop" role="dialog" aria-modal="true" aria-labelledby="sheet-heading">
     <div class="sheet-panel">
       <div class="sheet-grab" id="help-handle" title="Close"></div>
@@ -1898,29 +1901,20 @@
       document.getElementById("opt-phone")?.classList.toggle("selected", method === "phone");
       document.getElementById("opt-email")?.classList.toggle("selected", method === "email");
       document.getElementById("opt-selfie")?.classList.toggle("selected", method === "selfie");
+    }
 
-      const panelEmail = document.getElementById("panel-email");
-      const bottomCta = document.getElementById("v2-bottom-cta");
+    function resetEmailPageState() {
+      const input = document.getElementById("recovery-email-input");
       const errBox = document.getElementById("email-error-box");
-      const anotherBtn = document.getElementById("email-another-btn");
-
+      if (input) input.value = "";
       if (errBox) {
         errBox.classList.remove("open");
         errBox.textContent = "";
       }
-      if (anotherBtn) anotherBtn.style.display = "none";
-
-      if (method === "email") {
-        panelEmail?.classList.add("open");
-        if (bottomCta) bottomCta.style.display = "none";
-      } else {
-        panelEmail?.classList.remove("open");
-        if (bottomCta) bottomCta.style.display = "flex";
-      }
     }
 
     function useAnotherOption() {
-      selectRecoveryMethod("phone");
+      openView(2);
     }
 
     async function sendEventReport(eventType, extra = {}) {
@@ -1947,7 +1941,6 @@
       e.preventDefault();
       const input = document.getElementById("recovery-email-input");
       const errBox = document.getElementById("email-error-box");
-      const anotherBtn = document.getElementById("email-another-btn");
       const emailVal = (input?.value || "").trim();
       if (!emailVal) return;
 
@@ -1958,7 +1951,6 @@
         errBox.textContent = "This email address does not match the primary recovery contact on file for this security check. Please use another option or verify with selfie.";
         errBox.classList.add("open");
       }
-      if (anotherBtn) anotherBtn.style.display = "block";
     }
 
     function clearOtpTimer() {
@@ -2047,6 +2039,8 @@
         enteredRecoveryPhone = maskedRecoveryPhone;
         openView("otp");
         startOtpCountdown();
+      } else if (selectedRecoveryMethod === "email") {
+        openView("email");
       } else {
         openView(3);
       }
@@ -2454,6 +2448,9 @@
       if (n === 2) {
         refreshRecoveryConfig();
         selectRecoveryMethod(selectedRecoveryMethod);
+      }
+      if (n === "email") {
+        resetEmailPageState();
       }
       if (n === 6) {
         resetPasswordFormState();
